@@ -1,62 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, BookOpen, ChevronRight, ChevronDown } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X, BookOpen } from 'lucide-react';
 import logo from '../../assets/k2c-logo-transparent.png';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const [isProgramsDropdownOpen, setIsProgramsDropdownOpen] = useState(false);
     const location = useLocation();
-    const navigate = useNavigate();
-    const dropdownRef = useRef(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                setIsProgramsDropdownOpen(false);
-            }
-        };
-
-        const handleEscKey = (event) => {
-            if (event.key === 'Escape') {
-                setIsProgramsDropdownOpen(false);
-            }
-        };
-
-        if (isProgramsDropdownOpen) {
-            document.addEventListener('mousedown', handleClickOutside);
-            document.addEventListener('keydown', handleEscKey);
-        }
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleEscKey);
-        };
-    }, [isProgramsDropdownOpen]);
-
-    const programsDropdownItems = [
-        { name: 'SAT Prep', anchor: 'sat-prep' },
-        { name: 'High School Subjects', anchor: 'high-school' },
-        { name: 'Middle School Math', anchor: 'middle-school' },
-        { name: 'Computer Science', anchor: 'computer-science' },
-        { name: 'College Application Support', anchor: 'college-admissions' },
-    ];
 
     const isActive = (path) => {
         return location.pathname === path ? 'text-accent font-semibold' : 'text-gray-600 hover:text-primary';
-    };
-
-    const handleProgramClick = (anchor) => {
-        navigate('/programs');
-        setIsOpen(false);
-        setIsProgramsDropdownOpen(false);
-        // Delay scroll to allow navigation to complete
-        setTimeout(() => {
-            const element = document.getElementById(anchor);
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }, 100);
     };
 
     return (
@@ -86,31 +38,13 @@ const Navbar = () => {
                                 Why K2C
                             </Link>
 
-                            {/* Programs Dropdown */}
-                            <div className="relative" ref={dropdownRef}>
-                                <button
-                                    onClick={() => setIsProgramsDropdownOpen(!isProgramsDropdownOpen)}
-                                    className={`px-2 xl:px-3 whitespace-nowrap py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center gap-1 ${location.pathname === '/programs' ? 'text-accent font-semibold' : 'text-gray-600 hover:text-primary'}`}
-                                >
-                                    Programs
-                                    <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isProgramsDropdownOpen ? 'rotate-180' : ''}`} />
-                                </button>
-
-                                {/* Dropdown Menu */}
-                                {isProgramsDropdownOpen && (
-                                    <div className="absolute top-full left-0 mt-1 w-56 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50">
-                                        {programsDropdownItems.map((item) => (
-                                            <button
-                                                key={item.anchor}
-                                                onClick={() => handleProgramClick(item.anchor)}
-                                                className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-primary transition-colors flex items-center justify-between group"
-                                            >
-                                                {item.name}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
+                            {/* Programs */}
+                            <Link
+                                to="/programs"
+                                className={`px-2 xl:px-3 whitespace-nowrap py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isActive('/programs')}`}
+                            >
+                                Programs
+                            </Link>
 
                             {/* Testimonials */}
                             <Link
@@ -174,31 +108,14 @@ const Navbar = () => {
                             Why K2C
                         </Link>
 
-                        {/* Programs Dropdown Mobile */}
-                        <div>
-                            <button
-                                onClick={() => setIsProgramsDropdownOpen(!isProgramsDropdownOpen)}
-                                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-base font-medium ${location.pathname === '/programs' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
-                            >
-                                Programs
-                                <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${isProgramsDropdownOpen ? 'rotate-180' : ''}`} />
-                            </button>
-
-                            {isProgramsDropdownOpen && (
-                                <div className="pl-4 mt-1 space-y-1">
-                                    {programsDropdownItems.map((item) => (
-                                        <button
-                                            key={item.anchor}
-                                            onClick={() => handleProgramClick(item.anchor)}
-                                            className="w-full text-left px-3 py-2 rounded-md text-sm text-gray-600 hover:bg-gray-50 hover:text-primary flex items-center gap-2"
-                                        >
-                                            <ChevronRight className="h-4 w-4" />
-                                            {item.name}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
+                        {/* Programs */}
+                        <Link
+                            to="/programs"
+                            onClick={() => setIsOpen(false)}
+                            className={`block px-3 py-2 rounded-md text-base font-medium ${location.pathname === '/programs' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
+                        >
+                            Programs
+                        </Link>
 
                         {/* Testimonials */}
                         <Link

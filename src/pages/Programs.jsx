@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
     GraduationCap,
     Users,
@@ -15,10 +15,9 @@ import {
     Calculator,
     FlaskConical
 } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import mathImage from '../assets/math-v2.png';
 import middleImage from '../assets/math.png';
-import techImage from '../assets/technology.png';
 import collegeImage from '../assets/college-campus.png';
 
 const highSchoolGroups = [
@@ -29,17 +28,16 @@ const highSchoolGroups = [
             { title: "AP Calculus AB / BC", description: "Rigorous preparation for AP Calculus exams and college-level math" },
             { title: "AP Precalculus", description: "Functions, trigonometry, and modeling to prepare for the AP exam and calculus" },
             { title: "AP Statistics", description: "Data analysis, probability, and inference, with preparation for the AP exam" },
-            { title: "Geometry", description: "Properties of shapes, spatial reasoning, and logical thinking" },
             { title: "Algebra 2", description: "Mastering advanced functions, equations, and graphs—the core of the SAT" },
-        ],
+            { title: "Geometry", description: "Understanding shapes, angles, and proofs to strengthen problem-solving skills" }],
     },
     {
         name: 'Science',
         Icon: FlaskConical,
         cards: [
-            { title: "Biology (Regular, Honors & AP)", description: "From cells and genetics to ecosystems" },
-            { title: "Chemistry (Regular, Honors & AP)", description: "Atomic structure, reactions, and problem solving" },
-            { title: "Physics (Regular, Honors & AP)", description: "Motion, forces, and energy, with the math behind them" },
+            { title: "Biology (On-Level, Honors & AP)", description: "From cells and genetics to ecosystems" },
+            { title: "Chemistry (On-Level, Honors & AP)", description: "Atomic structure, reactions, and problem solving" },
+            { title: "Physics (On-Level & AP)", description: "Motion, forces, and energy, with the math behind them" },
         ],
     },
     {
@@ -53,21 +51,72 @@ const highSchoolGroups = [
     },
 ];
 
+const PROGRAM_TABS = [
+    { key: 'sat', hash: 'sat-prep', label: 'SAT Prep: K2C Flagship' },
+    { key: 'school', hash: 'school-subjects', label: 'School Subjects' },
+    { key: 'college', hash: 'college-admissions', label: 'College Application Support' },
+];
+
+// Every hash the page understands, mapped to the tab that owns it.
+const HASH_TO_TAB = {
+    'sat-prep': 'sat',
+    'school-subjects': 'school',
+    'high-school': 'school',
+    'middle-school': 'school',
+    'math-tutoring': 'school',
+    'computer-science': 'school',
+    'college-admissions': 'college',
+};
+
+// Hashes that scroll to a specific card (by element id) after opening their tab.
+const HASH_TO_CARD = {
+    'high-school': 'high-school',
+    'middle-school': 'middle-school',
+    'math-tutoring': 'high-school',
+    'computer-science': 'high-school',
+};
+
 const Programs = () => {
     const location = useLocation();
+    const navigate = useNavigate();
+    const tabRefs = useRef([]);
+    const hasScrolled = useRef(false);
 
-    React.useEffect(() => {
-        if (location.hash) {
-            let id = location.hash.replace('#', '');
-            if (id === 'math-tutoring') id = 'high-school';
-            const element = document.getElementById(id);
-            if (element) {
-                setTimeout(() => {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 100);
-            }
+    // The URL hash is the single source of truth for the active tab.
+    const hash = decodeURIComponent(location.hash.replace('#', ''));
+    const activeTab = PROGRAM_TABS.find((tab) => Object.hasOwn(HASH_TO_TAB, hash) && tab.key === HASH_TO_TAB[hash]) || PROGRAM_TABS[0];
+    const fromTab = Boolean(location.state?.fromTab);
+
+    // Deep links and footer links scroll to their card (or the tab bar); tab clicks never scroll.
+    useEffect(() => {
+        if (!hash || fromTab) return;
+        const targetId = Object.hasOwn(HASH_TO_CARD, hash) ? HASH_TO_CARD[hash] : 'program-tabs';
+        const element = document.getElementById(targetId);
+        // First arrival on the page jumps straight to the target; later hash changes animate.
+        const behavior = hasScrolled.current ? 'smooth' : 'auto';
+        hasScrolled.current = true;
+        if (element) element.scrollIntoView({ behavior, block: 'start' });
+    }, [hash, fromTab, location.key]);
+
+    const selectTab = (index, focus = false) => {
+        const tab = PROGRAM_TABS[index];
+        if (location.hash !== `#${tab.hash}`) {
+            navigate({ hash: `#${tab.hash}` }, { state: { fromTab: true } });
         }
-    }, [location]);
+        if (focus) tabRefs.current[index]?.focus();
+    };
+
+    const handleTabKeyDown = (event, index) => {
+        const last = PROGRAM_TABS.length - 1;
+        let next = null;
+        if (event.key === 'ArrowRight') next = index === last ? 0 : index + 1;
+        else if (event.key === 'ArrowLeft') next = index === 0 ? last : index - 1;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = last;
+        if (next === null) return;
+        event.preventDefault();
+        selectTab(next, true);
+    };
 
     const satComparisonData = [
         { feature: 'Class Size', lite: 'Max 7 Students', pro: 'Max 7 Students' },
@@ -91,8 +140,39 @@ const Programs = () => {
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
 
-                {/* SAT Prep Section */}
-                <section id="sat-prep" className="-mt-12 sm:-mt-16 mb-16 sm:mb-24 scroll-mt-24">
+                {/* Program tabs */}
+                <div id="program-tabs" className="relative z-10 -mt-8 mb-10 scroll-mt-24">
+                    <div
+                        role="tablist"
+                        aria-label="Program categories"
+                        className="flex flex-col md:flex-row gap-1 bg-white rounded-xl shadow-lg border border-gray-100 p-1.5"
+                    >
+                        {PROGRAM_TABS.map((tab, index) => {
+                            const selected = tab.key === activeTab.key;
+                            return (
+                                <button
+                                    key={tab.key}
+                                    ref={(el) => { tabRefs.current[index] = el; }}
+                                    type="button"
+                                    role="tab"
+                                    id={`tab-${tab.key}`}
+                                    aria-selected={selected}
+                                    aria-controls={`panel-${tab.key}`}
+                                    tabIndex={selected ? 0 : -1}
+                                    onClick={() => selectTab(index)}
+                                    onKeyDown={(event) => handleTabKeyDown(event, index)}
+                                    className={`md:flex-1 px-4 py-3 rounded-lg text-center text-sm lg:text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40 ${selected ? 'bg-primary text-white shadow' : 'text-gray-600 hover:bg-gray-100 hover:text-primary'}`}
+                                >
+                                    {tab.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* SAT Prep Tab */}
+                <div role="tabpanel" id="panel-sat" aria-labelledby="tab-sat" hidden={activeTab.key !== 'sat'}>
+                <section>
                     <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 md:p-12 border-t-4 border-accent">
                         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-8 sm:mb-10">
                             <div className="bg-accent/10 p-3 sm:p-4 rounded-full">
@@ -214,9 +294,12 @@ const Programs = () => {
                         </div>
                     </div>
                 </section>
+                </div>
 
+                {/* School Subjects Tab */}
+                <div role="tabpanel" id="panel-school" aria-labelledby="tab-school" hidden={activeTab.key !== 'school'} className="space-y-10">
                 {/* High School Subjects Section */}
-                <section id="high-school" className="mb-24 scroll-mt-24">
+                <section id="high-school" className="scroll-mt-24">
                     <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border-t-4 border-green-500">
                         <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 mb-10 text-left">
                             <div className="lg:w-1/2">
@@ -278,7 +361,7 @@ const Programs = () => {
                 </section>
 
                 {/* Middle School Math Section */}
-                <section id="middle-school" className="mb-24 scroll-mt-24">
+                <section id="middle-school" className="scroll-mt-24">
                     <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border-t-4 border-amber-500">
                         <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 text-left">
                             <div className="lg:w-1/2 w-full h-64 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
@@ -295,25 +378,25 @@ const Programs = () => {
                                     </div>
                                 </div>
                                 <p className="text-gray-600 text-lg leading-relaxed mb-6">
-                                    We help middle schoolers build strong math skills at every grade, from on-level support to getting ahead with Algebra 1.
+                                    We help middle schoolers build strong math skills at every grade covering on-level, honors, and GT / accelerated curriculum. Our goal is to ensure students are confident and prepared for high school math challenges.
                                 </p>
                                 <ul className="space-y-3 mb-8">
                                     <li className="flex items-start gap-3">
                                         <Check className="h-5 w-5 shrink-0 text-amber-600 mt-1" />
                                         <p className="text-gray-600">
-                                            <span className="font-bold text-gray-900">6th Grade Math:</span> Ratios, fractions, and an introduction to equations
+                                            <span className="font-bold text-gray-900">6th Grade Math</span> 
                                         </p>
                                     </li>
                                     <li className="flex items-start gap-3">
                                         <Check className="h-5 w-5 shrink-0 text-amber-600 mt-1" />
                                         <p className="text-gray-600">
-                                            <span className="font-bold text-gray-900">7th Grade Math:</span> Proportions, integers, and expressions
+                                            <span className="font-bold text-gray-900">7th Grade Math</span> 
                                         </p>
                                     </li>
                                     <li className="flex items-start gap-3">
                                         <Check className="h-5 w-5 shrink-0 text-amber-600 mt-1" />
                                         <p className="text-gray-600">
-                                            <span className="font-bold text-gray-900">8th Grade Math:</span> Math 8 (Pre-Algebra) for on-level students, or Algebra 1, a high school course many take early
+                                            <span className="font-bold text-gray-900">8th Grade Math (Pre-Algebra / Algebra 1)</span> 
                                         </p>
                                     </li>
                                 </ul>
@@ -328,9 +411,11 @@ const Programs = () => {
                         </div>
                     </div>
                 </section>
+                </div>
 
-                {/* College Admissions Section */}
-                < section id="college-admissions" className="mb-24 scroll-mt-24" >
+                {/* College Application Support Tab */}
+                <div role="tabpanel" id="panel-college" aria-labelledby="tab-college" hidden={activeTab.key !== 'college'}>
+                <section>
                     <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border-t-4 border-purple-500">
                         <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 mb-10 text-left">
                             <div className="lg:w-1/2">
@@ -393,10 +478,11 @@ const Programs = () => {
                             </Link>
                         </div>
                     </div>
-                </section >
+                </section>
+                </div>
 
                 {/* Footer CTA */}
-                < div className="bg-gradient-to-r from-primary to-accent text-white rounded-2xl shadow-2xl p-10 text-center" >
+                < div className="mt-16 sm:mt-24 bg-gradient-to-r from-primary to-accent text-white rounded-2xl shadow-2xl p-10 text-center" >
                     <h2 className="text-3xl md:text-4xl font-bold mb-4">Building a roadmap for your student</h2>
                     <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
                         We offer a free consultation to assess your student's current level and recommend the best roadmap.

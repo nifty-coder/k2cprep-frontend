@@ -4,6 +4,7 @@ import { Mail, Phone, Send, Instagram, Facebook, Linkedin, ChevronDown } from 'l
 import { contactData } from '../components/common/contactData';
 import { apiUrl } from '../../apiUrl';
 import Mailcheck from 'mailcheck';
+import { CONTACT_PROGRAMS, getSubcategories, resolveContactSelection } from '../constants/contactPrograms';
 
 const Contact = () => {
     const location = useLocation();
@@ -12,7 +13,7 @@ const Contact = () => {
         email: '',
         phone: '',
         message: '',
-        program: location.state?.program || 'K2C Pro'
+        ...resolveContactSelection(location.state)
     });
     const [status, setStatus] = useState('');
     const [statusType, setStatusType] = useState(''); // 'success', 'error', 'loading'
@@ -20,7 +21,7 @@ const Contact = () => {
 
     useEffect(() => {
         if (location.state?.program) {
-            setFormData(prev => ({ ...prev, program: location.state.program }));
+            setFormData(prev => ({ ...prev, ...resolveContactSelection(location.state) }));
         }
     }, [location.state]);
 
@@ -31,6 +32,10 @@ const Contact = () => {
         if (name === 'name') {
             const textValue = value.replace(/[^a-zA-Z\s]/g, '');
             setFormData(prev => ({ ...prev, [name]: textValue }));
+        }
+        // Changing the program clears the dependent subcategory
+        else if (name === 'program') {
+            setFormData(prev => ({ ...prev, program: value, subcategory: '' }));
         }
         // Phone number restriction: allow only numbers and limit to 10 digits
         else if (name === 'phone') {
@@ -122,6 +127,23 @@ const Contact = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        // Required-field checks run before any network call
+        if (!formData.name.trim()) {
+            setStatus('Please enter your name.');
+            setStatusType('error');
+            return;
+        }
+        if (!formData.message.trim()) {
+            setStatus('Please enter a message.');
+            setStatusType('error');
+            return;
+        }
+        if (getSubcategories(formData.program).length > 0 && !formData.subcategory) {
+            setStatus('Please select a subject or option.');
+            setStatusType('error');
+            return;
+        }
+
         // Validate Email
         setStatus('Validating email...');
         setStatusType('loading');
@@ -174,7 +196,7 @@ const Contact = () => {
 
             setStatus('Thank you! We will reach out to you shortly.');
             setStatusType('success');
-            setFormData({ name: '', email: '', phone: '', message: '', program: 'K2C Pro' });
+            setFormData({ name: '', email: '', phone: '', message: '', ...resolveContactSelection(null) });
 
         } catch (error) {
             console.error('Error submitting form:', error);
@@ -235,6 +257,7 @@ const Contact = () => {
                         <div className="absolute top-0 right-0 -mt-10 -mr-10 h-40 w-40 bg-blue-50 rounded-full blur-3xl opacity-50"></div>
 
                         <form onSubmit={handleSubmit} className="relative z-10 space-y-8">
+                            <p className="text-sm font-bold text-gray-500">All fields are required.</p>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <div className="space-y-2">
                                     <label htmlFor="name" className="text-sm font-black text-primary uppercase tracking-wider ml-1">Full Name</label>
@@ -286,6 +309,7 @@ const Contact = () => {
                                         type="tel"
                                         id="phone"
                                         name="phone"
+                                        required
                                         value={formData.phone}
                                         onChange={handleChange}
                                         className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all text-gray-900 font-medium placeholder:text-gray-400"
@@ -298,16 +322,14 @@ const Contact = () => {
                                         <select
                                             id="program"
                                             name="program"
+                                            required
                                             value={formData.program}
                                             onChange={handleChange}
                                             className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all text-gray-900 font-bold appearance-none cursor-pointer pr-12"
                                         >
-                                            <option>SAT Prep</option>
-                                            <option>High School Subjects</option>
-                                            <option>Middle School Math</option>
-                                            <option>Computer Science</option>
-                                            <option>College Application Support</option>
-                                            <option>Other / Unsure</option>
+                                            {CONTACT_PROGRAMS.map((p) => (
+                                                <option key={p.label} value={p.label}>{p.label}</option>
+                                            ))}
                                         </select>
                                         <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
                                             <ChevronDown className="h-5 w-5" />
@@ -315,6 +337,30 @@ const Contact = () => {
                                     </div>
                                 </div>
                             </div>
+
+                            {getSubcategories(formData.program).length > 0 && (
+                                <div className="space-y-2">
+                                    <label htmlFor="subcategory" className="text-sm font-black text-primary uppercase tracking-wider ml-1">Subject or Option</label>
+                                    <div className="relative">
+                                        <select
+                                            id="subcategory"
+                                            name="subcategory"
+                                            required
+                                            value={formData.subcategory}
+                                            onChange={handleChange}
+                                            className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all text-gray-900 font-bold appearance-none cursor-pointer pr-12"
+                                        >
+                                            <option value="" disabled>Select an option</option>
+                                            {getSubcategories(formData.program).map((label) => (
+                                                <option key={label} value={label}>{label}</option>
+                                            ))}
+                                        </select>
+                                        <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                            <ChevronDown className="h-5 w-5" />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
 
                             <div className="space-y-2">
                                 <label htmlFor="message" className="text-sm font-black text-primary uppercase tracking-wider ml-1">Your Message</label>

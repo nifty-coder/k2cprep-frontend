@@ -17,6 +17,8 @@ const SATRoadmap = () => {
     const roadmapData = [
         {
             grade: "Recommended for Grade 10 (Sophomore)",
+            contactProgram: "SAT Prep",
+            contactSubcategory: "Grade 10 Roadmap",
             title: "Proficiency Track",
             status: "Summer after 9th grade or 10th grade",
             goal: "National Merit Status + Early Completion",
@@ -33,6 +35,8 @@ const SATRoadmap = () => {
         },
         {
             grade: "Recommended for Grade 11 (Junior)",
+            contactProgram: "SAT Prep",
+            contactSubcategory: "Grade 11 Roadmap",
             title: "Focus Track",
             status: "Summer after 10th grade or 11th grade",
             goal: "Maximize Efficiency & Finish Strong",
@@ -49,6 +53,8 @@ const SATRoadmap = () => {
         },
         {
             grade: "Grade 12 (Senior)",
+            contactProgram: "SAT Prep",
+            contactSubcategory: "Grade 12 Roadmap",
             title: "The Finish Line",
             status: "Entering Senior Year",
             goal: "Craft Your Narrative",
@@ -232,7 +238,7 @@ const SATRoadmap = () => {
 
                                                 <Link
                                                     to="/contact"
-                                                    state={{ program: item.grade + ' Roadmap' }}
+                                                    state={{ program: item.contactProgram, subcategory: item.contactSubcategory }}
                                                     className={`w-full inline-flex items-center justify-center px-4 sm:px-6 py-4 sm:py-5 ${getBadgeClasses(item.color)} hover:opacity-90 text-white font-black text-base sm:text-lg rounded-2xl transition-all shadow-xl hover:scale-[1.02] active:scale-95`}
                                                 >
                                                     Contact to Enroll
