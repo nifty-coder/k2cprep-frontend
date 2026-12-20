@@ -12,7 +12,7 @@ const Contact = () => {
         email: '',
         phone: '',
         message: '',
-        program: location.state?.program || 'K2C Pro ($2500)'
+        program: location.state?.program || 'K2C Pro'
     });
     const [status, setStatus] = useState('');
     const [statusType, setStatusType] = useState(''); // 'success', 'error', 'loading'
@@ -174,7 +174,7 @@ const Contact = () => {
 
             setStatus('Thank you! We will reach out to you shortly.');
             setStatusType('success');
-            setFormData({ name: '', email: '', phone: '', message: '', program: 'K2C Pro ($2500)' });
+            setFormData({ name: '', email: '', phone: '', message: '', program: 'K2C Pro' });
 
         } catch (error) {
             console.error('Error submitting form:', error);
@@ -303,9 +303,9 @@ const Contact = () => {
                                             className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all text-gray-900 font-bold appearance-none cursor-pointer pr-12"
                                         >
                                             <option>SAT Prep</option>
-                                            <option>Math Tutoring</option>
+                                            <option>High School Subjects</option>
+                                            <option>Middle School Subjects</option>
                                             <option>Computer Science</option>
-                                            <option>Cloud Computing</option>
                                             <option>College Application Support</option>
                                             <option>Other / Unsure</option>
                                         </select>

@@ -36,8 +36,9 @@ const Navbar = () => {
 
     const programsDropdownItems = [
         { name: 'SAT Prep', anchor: 'sat-prep' },
-        { name: 'Math Tutoring', anchor: 'math-tutoring' },
-        { name: 'Computer Science & Cloud Computing', anchor: 'computer-science' },
+        { name: 'High School Subjects', anchor: 'high-school' },
+        { name: 'Middle School Subjects', anchor: 'middle-school' },
+        { name: 'Computer Science', anchor: 'computer-science' },
         { name: 'College Application Support', anchor: 'college-admissions' },
     ];
 
@@ -62,17 +63,17 @@ const Navbar = () => {
         <nav className="bg-white text-primary sticky top-0 z-50 shadow-md">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-20 md:h-24">
-                    <div className="flex items-center">
-                        <Link to="/" className="flex items-center space-x-2">
-                            <img src={logo} alt="K2C Prep Logo" className="h-50 w-auto" />
+                    <div className="flex items-center shrink-0">
+                        <Link to="/" className="flex items-center space-x-2 shrink-0">
+                            <img src={logo} alt="K2C Prep Logo" className="h-50 w-auto max-w-none shrink-0" />
                         </Link>
                     </div>
-                    <div className="hidden md:block">
-                        <div className="ml-10 flex items-baseline space-x-8">
+                    <div className="hidden lg:block">
+                        <div className="ml-2 xl:ml-10 flex items-baseline space-x-0 xl:space-x-8">
                             {/* Home */}
                             <Link
                                 to="/"
-                                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isActive('/')}`}
+                                className={`px-2 xl:px-3 whitespace-nowrap py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isActive('/')}`}
                             >
                                 Home
                             </Link>
@@ -80,7 +81,7 @@ const Navbar = () => {
                             {/* Why K2C */}
                             <Link
                                 to="/why-k2c"
-                                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isActive('/why-k2c')}`}
+                                className={`px-2 xl:px-3 whitespace-nowrap py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isActive('/why-k2c')}`}
                             >
                                 Why K2C
                             </Link>
@@ -89,7 +90,7 @@ const Navbar = () => {
                             <div className="relative" ref={dropdownRef}>
                                 <button
                                     onClick={() => setIsProgramsDropdownOpen(!isProgramsDropdownOpen)}
-                                    className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center gap-1 ${location.pathname === '/programs' ? 'text-accent font-semibold' : 'text-gray-600 hover:text-primary'}`}
+                                    className={`px-2 xl:px-3 whitespace-nowrap py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center gap-1 ${location.pathname === '/programs' ? 'text-accent font-semibold' : 'text-gray-600 hover:text-primary'}`}
                                 >
                                     Programs
                                     <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isProgramsDropdownOpen ? 'rotate-180' : ''}`} />
@@ -111,10 +112,18 @@ const Navbar = () => {
                                 )}
                             </div>
 
+                            {/* Testimonials */}
+                            <Link
+                                to="/testimonials"
+                                className={`px-2 xl:px-3 whitespace-nowrap py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isActive('/testimonials')}`}
+                            >
+                                Testimonials
+                            </Link>
+
                             {/* Contact */}
                             <Link
                                 to="/contact"
-                                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isActive('/contact')}`}
+                                className={`px-2 xl:px-3 whitespace-nowrap py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isActive('/contact')}`}
                             >
                                 Contact
                             </Link>
@@ -122,13 +131,13 @@ const Navbar = () => {
                             <Link
                                 to="https://myhub.k2cprep.com"
                                 target="_blank"
-                                className="bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-md text-sm font-bold transition-colors shadow-sm ml-4"
+                                className="bg-accent hover:bg-accent-hover text-white px-3 xl:px-4 whitespace-nowrap py-2 rounded-md text-sm font-bold transition-colors shadow-sm ml-2 xl:ml-4"
                             >
                                 MyHub Student Portal
                             </Link>
                         </div>
                     </div>
-                    <div className="-mr-2 flex md:hidden">
+                    <div className="-mr-2 flex lg:hidden">
                         <button
                             onClick={() => setIsOpen(!isOpen)}
                             type="button"
@@ -145,7 +154,7 @@ const Navbar = () => {
 
             {/* Mobile menu, show/hide based on menu state. */}
             {isOpen && (
-                <div className="md:hidden bg-white border-t border-gray-100" id="mobile-menu">
+                <div className="lg:hidden bg-white border-t border-gray-100" id="mobile-menu">
                     <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
                         {/* Home */}
                         <Link
@@ -190,6 +199,15 @@ const Navbar = () => {
                                 </div>
                             )}
                         </div>
+
+                        {/* Testimonials */}
+                        <Link
+                            to="/testimonials"
+                            onClick={() => setIsOpen(false)}
+                            className={`block px-3 py-2 rounded-md text-base font-medium ${location.pathname === '/testimonials' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
+                        >
+                            Testimonials
+                        </Link>
 
                         {/* Contact */}
                         <Link

@@ -21,10 +21,10 @@ const Home = () => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     <div className="text-center max-w-4xl mx-auto mb-4 sm:mb-8">
                         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-4 sm:mb-6 tracking-tight">
-                            Your Partner from 9th Grade to College Acceptance.
+                            Your Partner from Middle School to College Acceptance.
                         </h1>
                         <p className="text-base sm:text-lg md:text-xl text-blue-100/90 mb-8 sm:mb-10 leading-relaxed max-w-2xl mx-auto">
-                            Expert online coaching for High School Math, AP Computer Science, SAT Prep, and College Applications.
+                            Expert online coaching for Middle and High School Subjects, Computer Science, SAT Prep, and College Applications.
                             We build the GPA and skills that colleges look for.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -65,15 +65,15 @@ const Home = () => {
                             </div>
                             <div className="p-6 sm:p-8 pt-4 flex flex-col flex-1">
                                 <h3 className="text-2xl font-black text-primary mb-2">Step 1: GPA Excellence</h3>
-                                <h4 className="text-xs font-black text-accent uppercase tracking-widest mb-4">Math & Computer Science</h4>
+                                <h4 className="text-xs font-black text-accent uppercase tracking-widest mb-4">Math, Science & Computer Science</h4>
                                 <p className="text-gray-600 mb-8 leading-relaxed text-sm sm:text-base">
-                                    Build a strong academic foundation with expert support in high school math and computer science.
+                                    Build a strong academic foundation with expert support in math, science, and computer science.
                                     We help students <strong className="text-primary font-bold">improve their high school GPA</strong> and master the subjects that matter most.
                                 </p>
                                 <div className="mt-auto pt-6 border-t border-gray-100">
                                     <div className="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-3">Core Subjects</div>
                                     <div className="flex flex-wrap gap-2">
-                                        {["Algebra 1", "Algebra 2", "Geometry", "Pre-Calc", "AP Computer Science A", "AP Computer Science Principles"].map((tag) => (
+                                        {["AP Calc AB", "AP Calc BC", "AP Precalculus", "Biology (Regular, Honors & AP)", "Chemistry (Regular, Honors & AP)", "Physics (Regular, Honors & AP)", "Algebra 1 & 2", "AP CSP", "AP CSA"].map((tag) => (
                                             <span key={tag} className="px-3 py-1 bg-blue-50 text-[11px] font-bold text-primary rounded-lg border border-blue-100">
                                                 {tag}
                                             </span>
