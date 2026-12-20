@@ -1,9 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, Instagram, Facebook, Linkedin } from 'lucide-react';
 import { contactData } from '../common/contactData';
+import { usePrograms } from '../../programs/ProgramsContext';
+import { buildFooterLinks } from '../../programs/derive';
+
+const linkClass = 'hover:text-accent transition-colors';
 
 const Footer = () => {
+    const { programs, status } = usePrograms();
+    const programLinks = useMemo(() => buildFooterLinks(programs), [programs]);
+    const showPlaceholders = status === 'loading' && programLinks.length === 0;
+
     return (
         <footer className="bg-primary-dark text-gray-300">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -21,9 +29,14 @@ const Footer = () => {
                         <h3 className="text-white font-semibold mb-4">Programs</h3>
                         <ul className="space-y-2">
                             <li><Link to="/programs#sat-prep" className="hover:text-accent transition-colors">K2C SAT Prep</Link></li>
-                            <li><Link to="/programs#high-school" className="hover:text-accent transition-colors">High School Subjects</Link></li>
-                            <li><Link to="/programs#middle-school" className="hover:text-accent transition-colors">Middle School Math</Link></li>
-                            <li><Link to="/programs#college-admissions" className="hover:text-accent transition-colors">College Application Support</Link></li>
+                            {programLinks.map((link) => (
+                                <li key={link.id}><Link to={link.to} className={linkClass}>{link.label}</Link></li>
+                            ))}
+                            {showPlaceholders && [0, 1, 2].map((n) => (
+                                <li key={n} aria-hidden="true" className="h-6 flex items-center">
+                                    <span className="block h-3 w-40 max-w-full rounded bg-gray-700 animate-pulse" />
+                                </li>
+                            ))}
                         </ul>
                     </div>
 

@@ -69,3 +69,11 @@ export const createTestimonial = async (payload) => (await adminRequest('POST', 
 export const replaceTestimonial = async (id, payload) =>
     (await adminRequest('PUT', `/api/testimonials/${encodeURIComponent(id)}`, payload)).data;
 export const deleteTestimonial = (id) => adminRequest('DELETE', `/api/testimonials/${encodeURIComponent(id)}`);
+
+// Programs. Admin reads include hidden programs and a per-tag `usage` count from testimonials.
+export const fetchAdminPrograms = async () => (await adminRequest('GET', '/api/admin/programs')).data;
+export const createProgram = async (payload) => (await adminRequest('POST', '/api/programs', payload)).data;
+export const replaceProgram = async (id, payload) =>
+    (await adminRequest('PUT', `/api/programs/${encodeURIComponent(id)}`, payload)).data;
+export const deleteProgram = (id) => adminRequest('DELETE', `/api/programs/${encodeURIComponent(id)}`);
+export const reorderPrograms = async (ids) => (await adminRequest('PUT', '/api/programs/order', { ids })).data;

@@ -1,79 +1,82 @@
-import React, { useEffect, useRef } from 'react';
-import {
-    GraduationCap,
-    Users,
-    Target,
-    BookOpen,
-    Code,
-    FileText,
-    Check,
-    X,
-    Star,
-    Award,
-    Brain,
-    Lightbulb,
-    Calculator,
-    FlaskConical
-} from 'lucide-react';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { AlertTriangle, Brain, GraduationCap, RefreshCw, Target, Users } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import mathImage from '../assets/math-v2.png';
-import middleImage from '../assets/math.png';
-import collegeImage from '../assets/college-campus.png';
-
-const highSchoolGroups = [
-    {
-        name: 'Math',
-        Icon: Calculator,
-        cards: [
-            { title: "AP Calculus AB / BC", description: "Rigorous preparation for AP Calculus exams and college-level math" },
-            { title: "AP Precalculus", description: "Functions, trigonometry, and modeling to prepare for the AP exam and calculus" },
-            { title: "AP Statistics", description: "Data analysis, probability, and inference, with preparation for the AP exam" },
-            { title: "Algebra 2", description: "Mastering advanced functions, equations, and graphs—the core of the SAT" },
-            { title: "Geometry", description: "Understanding shapes, angles, and proofs to strengthen problem-solving skills" }],
-    },
-    {
-        name: 'Science',
-        Icon: FlaskConical,
-        cards: [
-            { title: "Biology (On-Level, Honors & AP)", description: "From cells and genetics to ecosystems" },
-            { title: "Chemistry (On-Level, Honors & AP)", description: "Atomic structure, reactions, and problem solving" },
-            { title: "Physics (On-Level & AP)", description: "Motion, forces, and energy, with the math behind them" },
-        ],
-    },
-    {
-        name: 'Computer Science',
-        Icon: Code,
-        cards: [
-            { title: "AP Computer Science Principles", description: "Understanding the breadth of computing" },
-            { title: "AP Computer Science A", description: "Ace the Java-based exam and earn college credit" },
-            { title: "Cloud Computing", description: "Introduction to AWS Fundamentals" },
-        ],
-    },
-];
+import ProgramCard from '../components/programs/ProgramCard';
+import { usePrograms } from '../programs/ProgramsContext';
 
 const PROGRAM_TABS = [
-    { key: 'sat', hash: 'sat-prep', label: 'SAT Prep: K2C Flagship' },
-    { key: 'school', hash: 'school-subjects', label: 'School Subjects' },
-    { key: 'college', hash: 'college-admissions', label: 'College Application Support' },
+    { key: 'sat', hash: 'sat-prep', label: 'SAT Prep: K2C Flagship', dataTab: null },
+    { key: 'school', hash: 'school-subjects', label: 'School Subjects', dataTab: 'school-subjects' },
+    { key: 'college', hash: 'college-admissions', label: 'College Application Support', dataTab: 'college-admissions' },
 ];
 
-// Every hash the page understands, mapped to the tab that owns it.
-const HASH_TO_TAB = {
-    'sat-prep': 'sat',
-    'school-subjects': 'school',
-    'high-school': 'school',
-    'middle-school': 'school',
-    'math-tutoring': 'school',
-    'computer-science': 'school',
-    'college-admissions': 'college',
+// Old links that predate program ids: each opens a tab and scrolls to a program card.
+const LEGACY_HASHES = {
+    'math-tutoring': { tab: 'school', card: 'high-school' },
+    'computer-science': { tab: 'school', card: 'high-school' },
 };
 
-// Hashes that scroll to a specific card (by element id) after opening their tab.
-const HASH_TO_CARD = {
-    'high-school': 'high-school',
-    'middle-school': 'middle-school',
-    'math-tutoring': 'high-school',
-    'computer-science': 'high-school',
+const safeDecode = (value) => {
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
+};
+
+const SkeletonCard = () => (
+    <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border-t-4 border-gray-200 animate-pulse" aria-hidden="true">
+        <div className="flex items-center gap-4 mb-6">
+            <div className="h-16 w-16 rounded-full bg-gray-200" />
+            <div className="flex-1 space-y-3">
+                <div className="h-6 w-1/2 bg-gray-200 rounded" />
+                <div className="h-4 w-1/3 bg-gray-200 rounded" />
+            </div>
+        </div>
+        <div className="space-y-3">
+            <div className="h-4 bg-gray-200 rounded" />
+            <div className="h-4 bg-gray-200 rounded" />
+            <div className="h-4 w-2/3 bg-gray-200 rounded" />
+        </div>
+    </div>
+);
+
+const TabPrograms = ({ items, status, error, retry, tabLabel }) => {
+    if (items.length > 0) return items.map((program) => <ProgramCard key={program.id} program={program} />);
+    if (status === 'loading') {
+        return (
+            <div role="status">
+                <p className="sr-only">Loading programs</p>
+                <SkeletonCard />
+            </div>
+        );
+    }
+    if (status === 'error') {
+        return (
+            <div role="alert" className="bg-white rounded-2xl shadow-xl border border-red-100 p-8 text-center">
+                <AlertTriangle className="h-10 w-10 text-accent mx-auto mb-4" aria-hidden="true" />
+                <h2 className="text-xl font-black text-primary mb-2">We couldn't load these programs</h2>
+                <p className="text-gray-600 mb-6 break-words">{error}</p>
+                <button
+                    type="button"
+                    onClick={retry}
+                    className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white font-bold px-6 py-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40"
+                >
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    Retry
+                </button>
+            </div>
+        );
+    }
+    return (
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 text-center">
+            <h2 className="text-xl font-black text-primary mb-2">{`No ${tabLabel} programs are listed right now`}</h2>
+            <p className="text-gray-600 mb-6">Please check back soon, or get in touch and we will help you find the right fit.</p>
+            <Link to="/contact" className="inline-block bg-accent hover:bg-accent-hover text-white font-bold px-6 py-3 rounded-lg transition-colors">
+                Contact us
+            </Link>
+        </div>
+    );
 };
 
 const Programs = () => {
@@ -81,22 +84,37 @@ const Programs = () => {
     const navigate = useNavigate();
     const tabRefs = useRef([]);
     const hasScrolled = useRef(false);
+    const { programs, status, error, retry } = usePrograms();
 
     // The URL hash is the single source of truth for the active tab.
-    const hash = decodeURIComponent(location.hash.replace('#', ''));
-    const activeTab = PROGRAM_TABS.find((tab) => Object.hasOwn(HASH_TO_TAB, hash) && tab.key === HASH_TO_TAB[hash]) || PROGRAM_TABS[0];
+    const hash = safeDecode(location.hash.replace('#', ''));
     const fromTab = Boolean(location.state?.fromTab);
+
+    const program = useMemo(() => programs.find((p) => p.id === hash) || null, [programs, hash]);
+    const legacy = Object.hasOwn(LEGACY_HASHES, hash) ? LEGACY_HASHES[hash] : null;
+    const tabByHash = PROGRAM_TABS.find((tab) => tab.hash === hash);
+    const programTab = program ? PROGRAM_TABS.find((tab) => tab.dataTab === program.tab) : null;
+    const activeTab = tabByHash || programTab || (legacy && PROGRAM_TABS.find((tab) => tab.key === legacy.tab)) || PROGRAM_TABS[0];
+
+    // The card a hash points at, once it exists in the page.
+    const cardId = program ? program.id : legacy && programs.some((p) => p.id === legacy.card) ? legacy.card : null;
+    // While programs are still loading, an unknown hash may be a program id that has not arrived yet.
+    const waitingForData = Boolean(hash) && !tabByHash && !cardId && (status === 'loading' || (legacy && status !== 'error'));
+    const scrollTargetId = cardId || (waitingForData ? null : 'program-tabs');
+    // An unrecognized hash might be a program id still loading: show no tab yet instead of flashing SAT Prep.
+    const tabPending = Boolean(hash) && !tabByHash && !program && !legacy && status === 'loading';
+    const activeKey = tabPending ? null : activeTab.key;
 
     // Deep links and footer links scroll to their card (or the tab bar); tab clicks never scroll.
     useEffect(() => {
-        if (!hash || fromTab) return;
-        const targetId = Object.hasOwn(HASH_TO_CARD, hash) ? HASH_TO_CARD[hash] : 'program-tabs';
-        const element = document.getElementById(targetId);
+        if (!hash || fromTab || !scrollTargetId) return;
+        const element = document.getElementById(scrollTargetId);
+        if (!element) return;
         // First arrival on the page jumps straight to the target; later hash changes animate.
         const behavior = hasScrolled.current ? 'smooth' : 'auto';
         hasScrolled.current = true;
-        if (element) element.scrollIntoView({ behavior, block: 'start' });
-    }, [hash, fromTab, location.key]);
+        element.scrollIntoView({ behavior, block: 'start' });
+    }, [hash, fromTab, location.key, scrollTargetId]);
 
     const selectTab = (index, focus = false) => {
         const tab = PROGRAM_TABS[index];
@@ -117,6 +135,11 @@ const Programs = () => {
         event.preventDefault();
         selectTab(next, true);
     };
+
+    const tabPrograms = useMemo(() => ({
+        school: programs.filter((p) => p.tab === 'school-subjects'),
+        college: programs.filter((p) => p.tab === 'college-admissions'),
+    }), [programs]);
 
     const satComparisonData = [
         { feature: 'Class Size', lite: 'Max 7 Students', pro: 'Max 7 Students' },
@@ -148,7 +171,7 @@ const Programs = () => {
                         className="flex flex-col md:flex-row gap-1 bg-white rounded-xl shadow-lg border border-gray-100 p-1.5"
                     >
                         {PROGRAM_TABS.map((tab, index) => {
-                            const selected = tab.key === activeTab.key;
+                            const selected = tab.key === activeKey;
                             return (
                                 <button
                                     key={tab.key}
@@ -158,7 +181,7 @@ const Programs = () => {
                                     id={`tab-${tab.key}`}
                                     aria-selected={selected}
                                     aria-controls={`panel-${tab.key}`}
-                                    tabIndex={selected ? 0 : -1}
+                                    tabIndex={selected || (activeKey === null && index === 0) ? 0 : -1}
                                     onClick={() => selectTab(index)}
                                     onKeyDown={(event) => handleTabKeyDown(event, index)}
                                     className={`md:flex-1 px-4 py-3 rounded-lg text-center text-sm lg:text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40 ${selected ? 'bg-primary text-white shadow' : 'text-gray-600 hover:bg-gray-100 hover:text-primary'}`}
@@ -170,8 +193,15 @@ const Programs = () => {
                     </div>
                 </div>
 
+                {tabPending && (
+                    <div role="status">
+                        <p className="sr-only">Loading programs</p>
+                        <SkeletonCard />
+                    </div>
+                )}
+
                 {/* SAT Prep Tab */}
-                <div role="tabpanel" id="panel-sat" aria-labelledby="tab-sat" hidden={activeTab.key !== 'sat'}>
+                <div role="tabpanel" id="panel-sat" aria-labelledby="tab-sat" hidden={activeKey !== 'sat'}>
                 <section>
                     <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 md:p-12 border-t-4 border-accent">
                         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-8 sm:mb-10">
@@ -297,188 +327,13 @@ const Programs = () => {
                 </div>
 
                 {/* School Subjects Tab */}
-                <div role="tabpanel" id="panel-school" aria-labelledby="tab-school" hidden={activeTab.key !== 'school'} className="space-y-10">
-                {/* High School Subjects Section */}
-                <section id="high-school" className="scroll-mt-24">
-                    <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border-t-4 border-green-500">
-                        <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 mb-10 text-left">
-                            <div className="lg:w-1/2">
-                                <div className="flex items-center gap-4 mb-6">
-                                    <div className="bg-green-100 p-4 rounded-full">
-                                        <BookOpen className="h-10 w-10 text-green-600" />
-                                    </div>
-                                    <div>
-                                        <h2 className="text-3xl md:text-4xl font-bold text-primary">High School Subjects</h2>
-                                        <p className="text-gray-600 mt-1">Move from "struggling" to "mastering"</p>
-                                    </div>
-                                </div>
-                                <p className="text-gray-600 text-lg leading-relaxed mb-6">
-                                    Our high school program builds deep conceptual understanding, helping students not just solve problems, but understand the logic behind them. We support students across math, science, and AP Computer Science.
-                                </p>
-                            </div>
-                            <div className="lg:w-1/2 w-full h-64 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-                                <img src={mathImage} alt="High School Subjects" className="w-full h-full object-cover" />
-                            </div>
-                        </div>
-
-                        <div className="bg-gradient-to-br from-green-50 to-blue-50 p-8 rounded-xl mb-6">
-                            <div className="grid gap-8 lg:grid-cols-3 lg:items-start">
-                                {highSchoolGroups.map((group) => (
-                                    <div key={group.name}>
-                                        <h3 className="flex items-center gap-2 text-xl font-bold text-gray-900 pb-3 mb-4 border-b border-green-200">
-                                            <group.Icon className="h-5 w-5 shrink-0 text-green-600" />
-                                            {group.name}
-                                        </h3>
-                                        <div className="grid md:grid-cols-2 lg:grid-cols-1 gap-4">
-                                            {group.cards.map((card, i) => (
-                                                <div
-                                                    key={card.title}
-                                                    className={`bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500${i === group.cards.length - 1 && group.cards.length % 2 === 1 ? ' md:col-span-2 lg:col-span-1' : ''}`}
-                                                >
-                                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                                        {card.title}
-                                                    </h4>
-                                                    <p className="text-gray-600">{card.description}</p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="text-center">
-                            <Link
-                                to="/contact"
-                                state={{ program: 'High School Subjects' }}
-                                className="inline-block bg-green-800 hover:bg-green-900 text-white px-8 py-4 rounded-lg font-bold text-lg transition-colors shadow-lg"
-                            >
-                                Enquire About High School Subjects
-                            </Link>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Middle School Math Section */}
-                <section id="middle-school" className="scroll-mt-24">
-                    <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border-t-4 border-amber-500">
-                        <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 text-left">
-                            <div className="lg:w-1/2 w-full h-64 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-                                <img src={middleImage} alt="Middle School Math" className="w-full h-full object-cover" />
-                            </div>
-                            <div className="lg:w-1/2">
-                                <div className="flex items-center gap-4 mb-6">
-                                    <div className="bg-amber-100 p-4 rounded-full">
-                                        <GraduationCap className="h-10 w-10 text-amber-600" />
-                                    </div>
-                                    <div>
-                                        <h2 className="text-3xl md:text-4xl font-bold text-primary">Middle School Math</h2>
-                                        <p className="text-gray-600 mt-1">Build confidence before high school</p>
-                                    </div>
-                                </div>
-                                <p className="text-gray-600 text-lg leading-relaxed mb-6">
-                                    We help middle schoolers build strong math skills at every grade covering on-level, honors, and GT / accelerated curriculum. Our goal is to ensure students are confident and prepared for high school math challenges.
-                                </p>
-                                <ul className="space-y-3 mb-8">
-                                    <li className="flex items-start gap-3">
-                                        <Check className="h-5 w-5 shrink-0 text-amber-600 mt-1" />
-                                        <p className="text-gray-600">
-                                            <span className="font-bold text-gray-900">6th Grade Math</span> 
-                                        </p>
-                                    </li>
-                                    <li className="flex items-start gap-3">
-                                        <Check className="h-5 w-5 shrink-0 text-amber-600 mt-1" />
-                                        <p className="text-gray-600">
-                                            <span className="font-bold text-gray-900">7th Grade Math</span> 
-                                        </p>
-                                    </li>
-                                    <li className="flex items-start gap-3">
-                                        <Check className="h-5 w-5 shrink-0 text-amber-600 mt-1" />
-                                        <p className="text-gray-600">
-                                            <span className="font-bold text-gray-900">8th Grade Math (Pre-Algebra / Algebra 1)</span> 
-                                        </p>
-                                    </li>
-                                </ul>
-                                <Link
-                                    to="/contact"
-                                    state={{ program: 'Middle School Math' }}
-                                    className="block sm:inline-block w-full sm:w-auto text-center bg-amber-700 hover:bg-amber-800 text-white px-8 py-4 rounded-lg font-bold text-lg transition-colors shadow-lg"
-                                >
-                                    Enquire About Middle School Math
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+                <div role="tabpanel" id="panel-school" aria-labelledby="tab-school" hidden={activeKey !== 'school'} className="space-y-10">
+                    <TabPrograms items={tabPrograms.school} status={status} error={error} retry={retry} tabLabel="school subject" />
                 </div>
 
                 {/* College Application Support Tab */}
-                <div role="tabpanel" id="panel-college" aria-labelledby="tab-college" hidden={activeTab.key !== 'college'}>
-                <section>
-                    <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border-t-4 border-purple-500">
-                        <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 mb-10 text-left">
-                            <div className="lg:w-1/2">
-                                <div className="flex items-center gap-4 mb-6">
-                                    <div className="bg-purple-100 p-4 rounded-full">
-                                        <FileText className="h-10 w-10 text-purple-600" />
-                                    </div>
-                                    <div>
-                                        <h2 className="text-3xl md:text-4xl font-bold text-primary">College Application Support</h2>
-                                        <p className="text-gray-600 mt-1 text-lg italic">The final mile. We turn your hard work into a compelling narrative.</p>
-                                    </div>
-                                </div>
-                                <p className="text-gray-600 text-lg leading-relaxed mb-6">
-                                    Your personal statement is the most critical part of your application. We help students craft unique narratives that capture their essence and resonate with top-tier admissions.
-                                </p>
-                            </div>
-                            <div className="lg:w-1/2 w-full h-64 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-                                <img src={collegeImage} alt="College Admissions Support" className="w-full h-full object-cover" />
-                            </div>
-                        </div>
-
-                        <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-8 rounded-xl mb-6">
-                            <h3 className="text-2xl font-bold text-gray-900 mb-3">Application Review Service</h3>
-                            <p className="text-gray-700 text-lg mb-6">
-                                Your grades and scores get you in the door; your essay gets you the acceptance letter.
-                            </p>
-
-                            <div className="space-y-4">
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-purple-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Lightbulb className="h-5 w-5 text-purple-600" />
-                                        Personal Statement Strategy
-                                    </h4>
-                                    <p className="text-gray-600">Brainstorming unique angles for your Common App essay</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-purple-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <FileText className="h-5 w-5 text-purple-600" />
-                                        Supplemental Essay Review
-                                    </h4>
-                                    <p className="text-gray-600">Tailoring responses for specific universities</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-purple-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Award className="h-5 w-5 text-purple-600" />
-                                        Holistic Application Polish
-                                    </h4>
-                                    <p className="text-gray-600">Ensuring your activities list and resume shine</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="text-center">
-                            <Link
-                                to="/contact"
-                                state={{ program: 'College Application Support' }}
-                                className="inline-block bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition-colors shadow-lg"
-                            >
-                                Book an Application Review
-                            </Link>
-                        </div>
-                    </div>
-                </section>
+                <div role="tabpanel" id="panel-college" aria-labelledby="tab-college" hidden={activeKey !== 'college'} className="space-y-10">
+                    <TabPrograms items={tabPrograms.college} status={status} error={error} retry={retry} tabLabel="college application" />
                 </div>
 
                 {/* Footer CTA */}

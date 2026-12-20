@@ -1,29 +1,49 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Mail, Phone, Send, Instagram, Facebook, Linkedin, ChevronDown } from 'lucide-react';
 import { contactData } from '../components/common/contactData';
 import { apiUrl } from '../../apiUrl';
 import Mailcheck from 'mailcheck';
-import { CONTACT_PROGRAMS, getSubcategories, resolveContactSelection } from '../constants/contactPrograms';
+import { DEFAULT_PROGRAM, buildContactPrograms, getSubcategories, resolveContactSelection } from '../constants/contactPrograms';
+import { usePrograms } from '../programs/ProgramsContext';
 
 const Contact = () => {
     const location = useLocation();
+    const { programs, status: programsStatus } = usePrograms();
+    const contactPrograms = useMemo(() => buildContactPrograms(programs), [programs]);
+    const hasRequest = Boolean(location.state?.programId || location.state?.program);
+    const [initialSelection] = useState(() => resolveContactSelection(contactPrograms, location.state));
     const [formData, setFormData] = useState({
         name: '',
         email: '',
         phone: '',
         message: '',
-        ...resolveContactSelection(location.state)
+        program: initialSelection.program,
+        subcategory: initialSelection.subcategory
     });
     const [status, setStatus] = useState('');
     const [statusType, setStatusType] = useState(''); // 'success', 'error', 'loading'
     const [emailSuggestion, setEmailSuggestion] = useState('');
+    // A program chosen on another page waits here until the programs list can resolve it.
+    const [selectionPending, setSelectionPending] = useState(hasRequest && !initialSelection.resolved);
+    const touchedRef = useRef(false);
+    const appliedKeyRef = useRef(initialSelection.resolved ? location.key : null);
 
     useEffect(() => {
-        if (location.state?.program) {
-            setFormData(prev => ({ ...prev, ...resolveContactSelection(location.state) }));
-        }
-    }, [location.state]);
+        if (!hasRequest || appliedKeyRef.current === location.key) return;
+        const selection = resolveContactSelection(contactPrograms, location.state);
+        if (!selection.resolved && programsStatus === 'loading') return;
+        appliedKeyRef.current = location.key;
+        setSelectionPending(false);
+        // Never overwrite a choice the visitor already made.
+        if (touchedRef.current) return;
+        setFormData(prev => ({ ...prev, program: selection.program, subcategory: selection.subcategory }));
+    }, [contactPrograms, programsStatus, location.key, location.state, hasRequest]);
+
+    // The saved selection may name a program that has since been removed or hidden.
+    const selectedProgram = contactPrograms.some(p => p.label === formData.program) ? formData.program : DEFAULT_PROGRAM;
+    const subcategoryOptions = getSubcategories(contactPrograms, selectedProgram);
+    const selectedSubcategory = subcategoryOptions.includes(formData.subcategory) ? formData.subcategory : '';
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -35,7 +55,14 @@ const Contact = () => {
         }
         // Changing the program clears the dependent subcategory
         else if (name === 'program') {
+            touchedRef.current = true;
+            setSelectionPending(false);
             setFormData(prev => ({ ...prev, program: value, subcategory: '' }));
+        }
+        else if (name === 'subcategory') {
+            touchedRef.current = true;
+            setSelectionPending(false);
+            setFormData(prev => ({ ...prev, subcategory: value }));
         }
         // Phone number restriction: allow only numbers and limit to 10 digits
         else if (name === 'phone') {
@@ -138,7 +165,12 @@ const Contact = () => {
             setStatusType('error');
             return;
         }
-        if (getSubcategories(formData.program).length > 0 && !formData.subcategory) {
+        if (selectionPending && programsStatus === 'loading') {
+            setStatus('Still loading the program you picked. Please wait a moment, or choose a program below.');
+            setStatusType('error');
+            return;
+        }
+        if (subcategoryOptions.length > 0 && !selectedSubcategory) {
             setStatus('Please select a subject or option.');
             setStatusType('error');
             return;
@@ -184,7 +216,7 @@ const Contact = () => {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(formData),
+                body: JSON.stringify({ ...formData, program: selectedProgram, subcategory: selectedSubcategory }),
             });
 
             if (!response.ok) {
@@ -196,7 +228,7 @@ const Contact = () => {
 
             setStatus('Thank you! We will reach out to you shortly.');
             setStatusType('success');
-            setFormData({ name: '', email: '', phone: '', message: '', ...resolveContactSelection(null) });
+            setFormData({ name: '', email: '', phone: '', message: '', program: DEFAULT_PROGRAM, subcategory: '' });
 
         } catch (error) {
             console.error('Error submitting form:', error);
@@ -323,11 +355,11 @@ const Contact = () => {
                                             id="program"
                                             name="program"
                                             required
-                                            value={formData.program}
+                                            value={selectedProgram}
                                             onChange={handleChange}
                                             className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all text-gray-900 font-bold appearance-none cursor-pointer pr-12"
                                         >
-                                            {CONTACT_PROGRAMS.map((p) => (
+                                            {contactPrograms.map((p) => (
                                                 <option key={p.label} value={p.label}>{p.label}</option>
                                             ))}
                                         </select>
@@ -335,10 +367,13 @@ const Contact = () => {
                                             <ChevronDown className="h-5 w-5" />
                                         </div>
                                     </div>
+                                    {selectionPending && (
+                                        <p role="status" className="text-xs font-semibold text-gray-500 ml-1">Loading the program you picked…</p>
+                                    )}
                                 </div>
                             </div>
 
-                            {getSubcategories(formData.program).length > 0 && (
+                            {subcategoryOptions.length > 0 && (
                                 <div className="space-y-2">
                                     <label htmlFor="subcategory" className="text-sm font-black text-primary uppercase tracking-wider ml-1">Subject or Option</label>
                                     <div className="relative">
@@ -346,12 +381,12 @@ const Contact = () => {
                                             id="subcategory"
                                             name="subcategory"
                                             required
-                                            value={formData.subcategory}
+                                            value={selectedSubcategory}
                                             onChange={handleChange}
                                             className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all text-gray-900 font-bold appearance-none cursor-pointer pr-12"
                                         >
                                             <option value="" disabled>Select an option</option>
-                                            {getSubcategories(formData.program).map((label) => (
+                                            {subcategoryOptions.map((label) => (
                                                 <option key={label} value={label}>{label}</option>
                                             ))}
                                         </select>

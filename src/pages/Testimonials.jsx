@@ -4,7 +4,10 @@ import { AlertTriangle, MessageSquareQuote, RefreshCw } from 'lucide-react';
 import { apiUrl } from '../../apiUrl';
 import TestimonialCard from '../components/testimonials/TestimonialCard';
 import TestimonialFilters from '../components/testimonials/TestimonialFilters';
-import { isValidCategory, isValidRole, testimonialMatchesCategory } from '../constants/testimonialCategories';
+import { isValidRole } from '../constants/testimonialCategories';
+import { buildGradeOptions, filterTestimonials, resolveGradeFilter } from '../constants/gradeLevels';
+import { usePrograms } from '../programs/ProgramsContext';
+import { buildCategories, buildLabelMap } from '../programs/derive';
 
 const SkeletonCard = () => (
     <div className="bg-white p-6 sm:p-8 rounded-xl shadow-md border border-gray-100 animate-pulse">
@@ -30,10 +33,20 @@ const Testimonials = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [attempt, setAttempt] = useState(0);
 
+    const { programs, status: programsStatus } = usePrograms();
+    const categories = useMemo(() => buildCategories(programs), [programs]);
+    const labelMap = useMemo(() => buildLabelMap(categories), [categories]);
+    const categoriesLoading = programsStatus === 'loading';
+    const labelFor = useCallback((slug) => (categoriesLoading ? null : labelMap.get(slug) ?? null), [labelMap, categoriesLoading]);
+
     const rawCategory = searchParams.get('category') || '';
     const rawRole = searchParams.get('role') || '';
-    const category = isValidCategory(rawCategory) ? rawCategory : '';
+    const rawGrade = searchParams.get('grade') || '';
+    // A ?category= link is kept while programs load, then dropped if it names nothing we know.
+    const category = !rawCategory ? '' : categoriesLoading || labelMap.has(rawCategory) ? rawCategory : '';
     const role = isValidRole(rawRole) ? rawRole : '';
+    const gradeOptions = useMemo(() => buildGradeOptions(testimonials), [testimonials]);
+    const grade = resolveGradeFilter(rawGrade, gradeOptions, status === 'ready');
 
     useEffect(() => {
         const controller = new AbortController();
@@ -81,13 +94,14 @@ const Testimonials = () => {
             const next = new URLSearchParams(prev);
             next.delete('category');
             next.delete('role');
+            next.delete('grade');
             return next;
         });
     };
 
     const visible = useMemo(
-        () => testimonials.filter((t) => (!role || t.reviewerRole === role) && testimonialMatchesCategory(t, category)),
-        [testimonials, role, category]
+        () => filterTestimonials(testimonials, { role, category, grade }),
+        [testimonials, role, category, grade]
     );
 
     return (
@@ -107,8 +121,13 @@ const Testimonials = () => {
                     <TestimonialFilters
                         role={role}
                         category={category}
+                        grade={grade}
+                        categories={categories}
+                        categoriesLoading={categoriesLoading}
+                        gradeOptions={gradeOptions}
                         onRoleChange={(v) => updateParam('role', v)}
                         onCategoryChange={(v) => updateParam('category', v)}
+                        onGradeChange={(v) => updateParam('grade', v)}
                     />
 
                     <div className="mt-8" aria-live="polite" aria-busy={status === 'loading'}>
@@ -150,8 +169,8 @@ const Testimonials = () => {
                         {status === 'ready' && testimonials.length > 0 && visible.length === 0 && (
                             <div className="bg-white rounded-xl shadow-md border border-gray-100 p-10 text-center">
                                 <MessageSquareQuote className="h-10 w-10 text-gray-400 mx-auto mb-4" aria-hidden="true" />
-                                <h2 className="text-xl font-black text-primary mb-2">No testimonials yet for this category</h2>
-                                <p className="text-gray-600 mb-6">Try a different program or reviewer type.</p>
+                                <h2 className="text-xl font-black text-primary mb-2">No testimonials match these filters yet</h2>
+                                <p className="text-gray-600 mb-6">Try a different program, grade or reviewer type.</p>
                                 <button
                                     type="button"
                                     onClick={resetFilters}
@@ -167,7 +186,7 @@ const Testimonials = () => {
                                 <p className="sr-only">{`Showing ${visible.length} of ${testimonials.length} testimonials`}</p>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                                     {visible.map((t) => (
-                                        <TestimonialCard key={t.id} testimonial={t} />
+                                        <TestimonialCard key={t.id} testimonial={t} labelFor={labelFor} />
                                     ))}
                                 </div>
                             </>

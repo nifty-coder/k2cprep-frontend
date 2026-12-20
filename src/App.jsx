@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Suspense, lazy, useLayoutEffect } from 'react';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
@@ -9,8 +9,13 @@ import Contact from './pages/Contact';
 import Testimonials from './pages/Testimonials';
 import SATRoadmap from './pages/SATRoadmap';
 import NotFound from './pages/NotFound';
+import ProgramsProvider from './programs/ProgramsProvider';
 
+const AdminShell = lazy(() => import('./components/admin/AdminShell'));
 const AdminTestimonials = lazy(() => import('./pages/AdminTestimonials'));
+const AdminPrograms = lazy(() => import('./pages/AdminPrograms'));
+
+const AdminFallback = <div className="min-h-screen bg-gray-50" />;
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -24,6 +29,7 @@ const ScrollToTop = () => {
 
 function App() {
   return (
+    <ProgramsProvider>
     <Router>
       <ScrollToTop />
       <Routes>
@@ -34,18 +40,16 @@ function App() {
           <Route path="testimonials" element={<Testimonials />} />
           <Route path="contact" element={<Contact />} />
           <Route path="sat-roadmap" element={<SATRoadmap />} />
-          <Route
-            path="admin/testimonials"
-            element={
-              <Suspense fallback={<div className="min-h-screen bg-gray-50" />}>
-                <AdminTestimonials />
-              </Suspense>
-            }
-          />
+          <Route path="admin" element={<Suspense fallback={AdminFallback}><AdminShell /></Suspense>}>
+            <Route index element={<Navigate to="testimonials" replace />} />
+            <Route path="testimonials" element={<Suspense fallback={AdminFallback}><AdminTestimonials /></Suspense>} />
+            <Route path="programs" element={<Suspense fallback={AdminFallback}><AdminPrograms /></Suspense>} />
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </Router>
+    </ProgramsProvider>
   );
 }
 

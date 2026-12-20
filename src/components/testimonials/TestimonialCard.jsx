@@ -2,7 +2,6 @@ import React from 'react';
 import { BadgeCheck, GraduationCap, Quote, Star, Users } from 'lucide-react';
 import ReviewerAvatar from './ReviewerAvatar';
 import { formatReviewDate } from './formatters';
-import { getCategoryLabel } from '../../constants/testimonialCategories';
 
 const RoleBadge = ({ role }) => {
     if (!role) return null;
@@ -33,11 +32,14 @@ const Stars = ({ rating }) => (
 );
 
 // Presentational only: takes one (possibly partly filled) testimonial and fetches nothing.
-const TestimonialCard = ({ testimonial }) => {
+// labelFor(tag) returns the tag's display name, or null to hide a tag nobody can name.
+const TestimonialCard = ({ testimonial, labelFor }) => {
     const t = testimonial || {};
     const rating = Number.isInteger(t.rating) && t.rating >= 1 && t.rating <= 5 ? t.rating : null;
     const date = formatReviewDate(t.reviewDate);
-    const categories = Array.isArray(t.categories) ? t.categories : [];
+    const tags = (Array.isArray(t.categories) ? t.categories : [])
+        .map((slug) => ({ slug, label: labelFor ? labelFor(slug) : slug }))
+        .filter((tag) => tag.label);
 
     return (
         <article className="bg-white p-6 sm:p-8 rounded-xl shadow-md border border-gray-100 hover:shadow-xl transition-shadow flex flex-col h-full">
@@ -70,11 +72,11 @@ const TestimonialCard = ({ testimonial }) => {
                 </p>
             </div>
 
-            {categories.length > 0 && (
+            {tags.length > 0 && (
                 <ul className="flex flex-wrap gap-2 mt-auto" aria-label="Programs">
-                    {categories.map((slug) => (
-                        <li key={slug} className="text-xs font-semibold text-primary bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-md">
-                            {getCategoryLabel(slug)}
+                    {tags.map((tag) => (
+                        <li key={tag.slug} className="text-xs font-semibold text-primary bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-md">
+                            {tag.label}
                         </li>
                     ))}
                 </ul>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
     ArrowRight,
@@ -6,6 +6,8 @@ import {
     Shield,
     PenTool
 } from 'lucide-react';
+import { usePrograms } from '../programs/ProgramsContext';
+import { buildHomeTags } from '../programs/derive';
 import heroStudent from '../assets/hero-student.png';
 import mathV2Image from '../assets/math-v2.png';
 import satMasteryImage from '../assets/sat-mastery.jpg';
@@ -14,6 +16,9 @@ import techImage from '../assets/technology.png';
 import collegeImage from '../assets/college-campus.png';
 
 const Home = () => {
+    const { programs, status } = usePrograms();
+    const coreTags = useMemo(() => buildHomeTags(programs), [programs]);
+    const tagsLoading = status === 'loading' && coreTags.length === 0;
     return (
         <div className="bg-white">
             {/* Hero Section */}
@@ -70,16 +75,21 @@ const Home = () => {
                                     Build a strong academic foundation with expert support in math, science, and computer science.
                                     We help students <strong className="text-primary font-bold">improve their high school GPA</strong> and master the subjects that matter most.
                                 </p>
-                                <div className="mt-auto pt-6 border-t border-gray-100">
-                                    <div className="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-3">Core Subjects</div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {["AP Calc AB / BC", "AP Precalculus", "AP Statistics", "Algebra 2", "Geometry", "Biology (On-Level, Honors & AP)", "Chemistry (On-Level, Honors & AP)", "Physics (On-Level & AP)", "AP CSP", "AP CSA", "Cloud Computing"].map((tag) => (
-                                            <span key={tag} className="px-3 py-1 bg-blue-50 text-[11px] font-bold text-primary rounded-lg border border-blue-100">
-                                                {tag}
-                                            </span>
-                                        ))}
+                                {(tagsLoading || coreTags.length > 0) && (
+                                    <div className="mt-auto pt-6 border-t border-gray-100">
+                                        <div className="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-3">Core Subjects</div>
+                                        <div className="flex flex-wrap gap-2" aria-busy={tagsLoading}>
+                                            {coreTags.map((tag) => (
+                                                <span key={tag.key} className="px-3 py-1 bg-blue-50 text-[11px] font-bold text-primary rounded-lg border border-blue-100">
+                                                    {tag.label}
+                                                </span>
+                                            ))}
+                                            {tagsLoading && [104, 112, 100, 72, 96, 176, 184, 168, 72].map((w, n) => (
+                                                <span key={n} aria-hidden="true" className="h-[26px] rounded-lg bg-gray-100 animate-pulse" style={{ width: `${w}px`, maxWidth: '100%' }} />
+                                            ))}
+                                        </div>
                                     </div>
-                                </div>
+                                )}
                             </div>
                         </div>
 

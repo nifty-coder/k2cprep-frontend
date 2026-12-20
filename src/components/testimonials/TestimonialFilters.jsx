@@ -1,5 +1,7 @@
 import React from 'react';
-import { REVIEWER_ROLES, TESTIMONIAL_CATEGORIES, findGroup } from '../../constants/testimonialCategories';
+import { REVIEWER_ROLES } from '../../constants/testimonialCategories';
+import { findCategoryGroup } from '../../programs/derive';
+import GradeFilter from './GradeFilter';
 
 const pillBase = 'px-4 py-2 rounded-full text-sm font-bold border-2 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40';
 const pillOn = 'bg-primary text-white border-primary';
@@ -12,8 +14,11 @@ const Pill = ({ active, onClick, children }) => (
     </button>
 );
 
-const TestimonialFilters = ({ role, category, onRoleChange, onCategoryChange }) => {
-    const group = findGroup(category);
+const TestimonialFilters = ({
+    role, category, grade, categories, categoriesLoading, gradeOptions,
+    onRoleChange, onCategoryChange, onGradeChange,
+}) => {
+    const group = findCategoryGroup(categories, category);
     const isGroupSelected = group && group.slug === category;
 
     return (
@@ -28,12 +33,15 @@ const TestimonialFilters = ({ role, category, onRoleChange, onCategoryChange }) 
                 </div>
             </div>
 
-            <div role="group" aria-labelledby="filter-program-label">
+            <div role="group" aria-labelledby="filter-program-label" aria-busy={categoriesLoading}>
                 <h2 id="filter-program-label" className="text-xs font-black text-gray-500 uppercase tracking-widest mb-3">Program</h2>
                 <div className="flex flex-wrap gap-2">
                     <Pill active={!category} onClick={() => onCategoryChange('')}>All Programs</Pill>
-                    {TESTIMONIAL_CATEGORIES.map((g) => (
+                    {categories.map((g) => (
                         <Pill key={g.slug} active={group?.slug === g.slug} onClick={() => onCategoryChange(g.slug)}>{g.label}</Pill>
+                    ))}
+                    {categoriesLoading && [28, 36, 32].map((w, n) => (
+                        <span key={n} aria-hidden="true" className="h-10 rounded-full bg-gray-100 animate-pulse" style={{ width: `${w * 4}px` }} />
                     ))}
                 </div>
             </div>
@@ -49,6 +57,8 @@ const TestimonialFilters = ({ role, category, onRoleChange, onCategoryChange }) 
                     </div>
                 </div>
             )}
+
+            <GradeFilter id="filter-grade" value={grade} options={gradeOptions} onChange={onGradeChange} />
         </div>
     );
 };

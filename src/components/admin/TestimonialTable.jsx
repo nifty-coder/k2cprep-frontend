@@ -2,7 +2,6 @@ import React from 'react';
 import { BadgeCheck, Loader2, Pencil, Trash2 } from 'lucide-react';
 import ReviewerAvatar from '../testimonials/ReviewerAvatar';
 import { formatReviewDate } from '../testimonials/formatters';
-import { getCategoryLabel } from '../../constants/testimonialCategories';
 
 const btn = 'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40';
 
@@ -37,15 +36,15 @@ const VerifiedState = ({ verified }) => (
         : <span className="inline-flex items-center text-xs font-bold text-gray-600 bg-gray-100 border border-gray-300 px-2 py-0.5 rounded-full">Unverified</span>
 );
 
-const Categories = ({ slugs }) => (
+const Categories = ({ slugs, labelFor }) => (
     <ul className="flex flex-wrap gap-1.5">
         {slugs.map((s) => (
-            <li key={s} className="text-xs font-semibold text-primary bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md">{getCategoryLabel(s)}</li>
+            <li key={s} className="text-xs font-semibold text-primary bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md">{labelFor(s)}</li>
         ))}
     </ul>
 );
 
-const TestimonialTable = ({ items, busy, editingId, onEdit, onDelete, onToggleVerified }) => {
+const TestimonialTable = ({ items, labelFor, busy, editingId, onEdit, onDelete, onToggleVerified }) => {
     const actions = { busy, editingId, onEdit, onDelete, onToggleVerified };
     return (
         <div>
@@ -64,7 +63,7 @@ const TestimonialTable = ({ items, busy, editingId, onEdit, onDelete, onToggleVe
                             <VerifiedState verified={t.isVerified} />
                             <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{formatReviewDate(t.reviewDate)}</span>
                         </div>
-                        <Categories slugs={t.categories} />
+                        <Categories slugs={t.categories} labelFor={labelFor} />
                         <RowActions t={t} {...actions} />
                     </li>
                 ))}
@@ -94,7 +93,7 @@ const TestimonialTable = ({ items, busy, editingId, onEdit, onDelete, onToggleVe
                                         </div>
                                     </div>
                                 </td>
-                                <td className="px-4 py-3 max-w-xs"><Categories slugs={t.categories} /></td>
+                                <td className="px-4 py-3 max-w-xs"><Categories slugs={t.categories} labelFor={labelFor} /></td>
                                 <td className="px-4 py-3 text-sm font-semibold text-gray-600 whitespace-nowrap">{formatReviewDate(t.reviewDate)}</td>
                                 <td className="px-4 py-3"><VerifiedState verified={t.isVerified} /></td>
                                 <td className="px-4 py-3"><RowActions t={t} {...actions} /></td>

@@ -1,11 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { Loader2, Star, Upload, X } from 'lucide-react';
-import { REVIEWER_ROLES, TESTIMONIAL_CATEGORIES } from '../../constants/testimonialCategories';
+import { REVIEWER_ROLES } from '../../constants/testimonialCategories';
+import { GRADE_LEVELS } from '../../constants/gradeLevels';
+import { inputClass, labelClass } from './adminStyles';
 import ReviewerAvatar from '../testimonials/ReviewerAvatar';
 import { resizeImage } from './resizeImage';
-
-const inputClass = 'w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:border-accent focus:ring-4 focus:ring-accent/20 outline-none disabled:bg-gray-100 disabled:cursor-not-allowed';
-const labelClass = 'block text-sm font-bold text-primary mb-1';
 
 const Field = ({ id, label, error, hint, children }) => (
     <div>
@@ -18,12 +17,15 @@ const Field = ({ id, label, error, hint, children }) => (
 
 const describedBy = (id, error, hint) => [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined;
 
-const TestimonialForm = ({ values, errors, saving, isEditing, dirty, onChange, onSubmit, onCancel }) => {
+const TestimonialForm = ({ values, errors, saving, isEditing, dirty, categories, programsState, onRetryPrograms, onChange, onSubmit, onCancel }) => {
     const fileRef = useRef(null);
     const [photoBusy, setPhotoBusy] = useState(false);
     const [photoError, setPhotoError] = useState('');
     const disabled = saving || photoBusy;
     const isData = values.pictureUrl.startsWith('data:');
+    const knownTags = new Set(categories.flatMap((g) => [g.slug, ...g.children.map((c) => c.slug)]));
+    // Only flag unknown tags once programs have loaded; before that every tag looks unknown.
+    const unknownTags = programsState === 'ready' ? values.categories.filter((slug) => !knownTags.has(slug)) : [];
 
     const toggleCategory = (slug) => {
         const has = values.categories.includes(slug);
@@ -58,10 +60,6 @@ const TestimonialForm = ({ values, errors, saving, isEditing, dirty, onChange, o
                 {dirty && <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">Unsaved changes</span>}
             </div>
 
-            <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                Get a parent or guardian's permission before publishing a minor's name or photo.
-            </p>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field id="t-name" label="Reviewer name" error={errors.reviewerName} hint="First name and last initial, e.g. Maya R.">
                     <input id="t-name" type="text" value={values.reviewerName} maxLength={80} disabled={disabled}
@@ -75,10 +73,17 @@ const TestimonialForm = ({ values, errors, saving, isEditing, dirty, onChange, o
                         {REVIEWER_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                     </select>
                 </Field>
-                <Field id="t-grade" label="Grade level" error={errors.gradeLevel} hint="e.g. Class of 2027 or 11th Grade">
-                    <input id="t-grade" type="text" value={values.gradeLevel} maxLength={40} disabled={disabled}
-                        aria-invalid={Boolean(errors.gradeLevel)} aria-describedby={describedBy('t-grade', errors.gradeLevel, true)}
-                        onChange={(e) => onChange({ gradeLevel: e.target.value })} className={inputClass} />
+                <Field id="t-grade" label="Student's grade level" error={errors.gradeLevel}>
+                    <select id="t-grade" value={values.gradeLevel} disabled={disabled} required
+                        aria-invalid={Boolean(errors.gradeLevel)} aria-describedby={describedBy('t-grade', errors.gradeLevel)}
+                        onChange={(e) => onChange({ gradeLevel: e.target.value })} className={inputClass}>
+                        <option value="" disabled>Select a grade</option>
+                        {/* A stored value outside the list (for example "Class of 2026") stays selectable so it is never changed silently. */}
+                        {values.gradeLevel && !GRADE_LEVELS.includes(values.gradeLevel) && (
+                            <option value={values.gradeLevel}>{values.gradeLevel}</option>
+                        )}
+                        {GRADE_LEVELS.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
+                    </select>
                 </Field>
                 <Field id="t-date" label="Review date" error={errors.reviewDate}>
                     <input id="t-date" type="date" value={values.reviewDate} disabled={disabled}
@@ -126,25 +131,45 @@ const TestimonialForm = ({ values, errors, saving, isEditing, dirty, onChange, o
 
             <fieldset disabled={disabled} aria-describedby={errors.categories ? 't-cat-error' : undefined}>
                 <legend className={labelClass}>Programs (choose at least one)</legend>
+                {programsState === 'loading' && <p role="status" className="text-sm text-gray-600 mt-2">Loading programs…</p>}
+                {programsState === 'error' && (
+                    <p role="alert" className="text-sm font-semibold text-red-700 mt-2">
+                        Programs could not be loaded.{' '}
+                        <button type="button" onClick={onRetryPrograms} className="underline font-bold">Retry</button>
+                    </p>
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                    {TESTIMONIAL_CATEGORIES.map((group) => (
+                    {categories.map((group) => (
                         <div key={group.slug} className="border border-gray-200 rounded-lg p-3">
                             <label className="flex items-center gap-2 font-bold text-primary cursor-pointer">
                                 <input type="checkbox" checked={values.categories.includes(group.slug)} onChange={() => toggleCategory(group.slug)} className="h-4 w-4 accent-accent" />
-                                {group.label}
+                                <span className="min-w-0 break-words">{group.label}</span>
+                                {group.hidden && <span className="text-xs font-bold text-gray-600 bg-gray-100 border border-gray-300 px-2 py-0.5 rounded-full">hidden</span>}
                             </label>
                             {group.children.length > 0 && (
                                 <div className="mt-2 ml-6 space-y-1">
                                     {group.children.map((c) => (
                                         <label key={c.slug} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                                             <input type="checkbox" checked={values.categories.includes(c.slug)} onChange={() => toggleCategory(c.slug)} className="h-4 w-4 accent-accent" />
-                                            {c.label}
+                                            <span className="min-w-0 break-words">{c.label}</span>
                                         </label>
                                     ))}
                                 </div>
                             )}
                         </div>
                     ))}
+                    {unknownTags.length > 0 && (
+                        <div className="border border-amber-300 bg-amber-50 rounded-lg p-3">
+                            <p className="font-bold text-amber-900 text-sm mb-1">No longer listed</p>
+                            <p className="text-xs text-amber-900 mb-2">These tags no longer match any program. Uncheck them to remove.</p>
+                            {unknownTags.map((slug) => (
+                                <label key={slug} className="flex items-center gap-2 text-sm text-gray-800 cursor-pointer break-all">
+                                    <input type="checkbox" checked onChange={() => toggleCategory(slug)} className="h-4 w-4 accent-accent" />
+                                    {slug}
+                                </label>
+                            ))}
+                        </div>
+                    )}
                 </div>
                 {errors.categories && <p id="t-cat-error" role="alert" className="text-sm font-semibold text-red-700 mt-2">{errors.categories}</p>}
             </fieldset>
