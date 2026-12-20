@@ -37,7 +37,7 @@ const Navbar = () => {
     const programsDropdownItems = [
         { name: 'SAT Prep', anchor: 'sat-prep' },
         { name: 'High School Subjects', anchor: 'high-school' },
-        { name: 'Middle School Subjects', anchor: 'middle-school' },
+        { name: 'Middle School Math', anchor: 'middle-school' },
         { name: 'Computer Science', anchor: 'computer-science' },
         { name: 'College Application Support', anchor: 'college-admissions' },
     ];

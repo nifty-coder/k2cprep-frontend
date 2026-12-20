@@ -24,7 +24,7 @@ const Home = () => {
                             Your Partner from Middle School to College Acceptance.
                         </h1>
                         <p className="text-base sm:text-lg md:text-xl text-blue-100/90 mb-8 sm:mb-10 leading-relaxed max-w-2xl mx-auto">
-                            Expert online coaching for Middle and High School Subjects, Computer Science, SAT Prep, and College Applications.
+                            Expert online coaching for Middle School Math, High School Subjects, Computer Science, SAT Prep, and College Applications.
                             We build the GPA and skills that colleges look for.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -73,7 +73,7 @@ const Home = () => {
                                 <div className="mt-auto pt-6 border-t border-gray-100">
                                     <div className="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-3">Core Subjects</div>
                                     <div className="flex flex-wrap gap-2">
-                                        {["AP Calc AB", "AP Calc BC", "AP Precalculus", "Biology (Regular, Honors & AP)", "Chemistry (Regular, Honors & AP)", "Physics (Regular, Honors & AP)", "Algebra 1 & 2", "AP CSP", "AP CSA"].map((tag) => (
+                                        {["AP Calc AB / BC", "AP Precalculus", "AP Statistics", "Geometry", "Algebra 2", "Biology (Regular, Honors & AP)", "Chemistry (Regular, Honors & AP)", "Physics (Regular, Honors & AP)", "AP CSP", "AP CSA"].map((tag) => (
                                             <span key={tag} className="px-3 py-1 bg-blue-50 text-[11px] font-bold text-primary rounded-lg border border-blue-100">
                                                 {tag}
                                             </span>

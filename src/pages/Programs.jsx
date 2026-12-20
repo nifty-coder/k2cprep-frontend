@@ -11,13 +11,47 @@ import {
     Star,
     Award,
     Brain,
-    Lightbulb
+    Lightbulb,
+    Calculator,
+    FlaskConical
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import mathImage from '../assets/math-v2.png';
 import middleImage from '../assets/math.png';
 import techImage from '../assets/technology.png';
 import collegeImage from '../assets/college-campus.png';
+
+const highSchoolGroups = [
+    {
+        name: 'Math',
+        Icon: Calculator,
+        cards: [
+            { title: "AP Calculus AB / BC", description: "Rigorous preparation for AP Calculus exams and college-level math" },
+            { title: "AP Precalculus", description: "Functions, trigonometry, and modeling to prepare for the AP exam and calculus" },
+            { title: "AP Statistics", description: "Data analysis, probability, and inference, with preparation for the AP exam" },
+            { title: "Geometry", description: "Properties of shapes, spatial reasoning, and logical thinking" },
+            { title: "Algebra 2", description: "Mastering advanced functions, equations, and graphs—the core of the SAT" },
+        ],
+    },
+    {
+        name: 'Science',
+        Icon: FlaskConical,
+        cards: [
+            { title: "Biology (Regular, Honors & AP)", description: "From cells and genetics to ecosystems" },
+            { title: "Chemistry (Regular, Honors & AP)", description: "Atomic structure, reactions, and problem solving" },
+            { title: "Physics (Regular, Honors & AP)", description: "Motion, forces, and energy, with the math behind them" },
+        ],
+    },
+    {
+        name: 'Computer Science',
+        Icon: Code,
+        cards: [
+            { title: "AP Computer Science Principles", description: "Understanding the breadth of computing" },
+            { title: "AP Computer Science A", description: "Ace the Java-based exam and earn college credit" },
+            { title: "Cloud Computing", description: "Introduction to AWS Fundamentals" },
+        ],
+    },
+];
 
 const Programs = () => {
     const location = useLocation();
@@ -205,77 +239,29 @@ const Programs = () => {
                         </div>
 
                         <div className="bg-gradient-to-br from-green-50 to-blue-50 p-8 rounded-xl mb-6">
-                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        AP Calculus AB
-                                    </h4>
-                                    <p className="text-gray-600">Limits, derivatives, and integrals, with rigorous preparation for the AP exam</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        AP Calculus BC
-                                    </h4>
-                                    <p className="text-gray-600">Everything in AB plus series, parametric, and polar topics</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        AP Precalculus
-                                    </h4>
-                                    <p className="text-gray-600">Functions, trigonometry, and modeling to prepare for the AP exam and calculus</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        Biology (Regular, Honors & AP)
-                                    </h4>
-                                    <p className="text-gray-600">From cells and genetics to ecosystems</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        Chemistry (Regular, Honors & AP)
-                                    </h4>
-                                    <p className="text-gray-600">Atomic structure, reactions, and problem solving</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        Physics (Regular, Honors & AP)
-                                    </h4>
-                                    <p className="text-gray-600">Motion, forces, and energy, with the math behind them</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        Algebra 1
-                                    </h4>
-                                    <p className="text-gray-600">Building strong foundations in linear equations and functions</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        Algebra 2
-                                    </h4>
-                                    <p className="text-gray-600">Mastering advanced functions, equations, and graphs—the core of the SAT</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        AP Computer Science Principles
-                                    </h4>
-                                    <p className="text-gray-600">Understanding the breadth of computing</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500 lg:col-span-3">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
-                                        AP Computer Science A
-                                    </h4>
-                                    <p className="text-gray-600">Ace the Java-based exam and earn college credit</p>
-                                </div>
+                            <div className="grid gap-8 lg:grid-cols-3 lg:items-start">
+                                {highSchoolGroups.map((group) => (
+                                    <div key={group.name}>
+                                        <h3 className="flex items-center gap-2 text-xl font-bold text-gray-900 pb-3 mb-4 border-b border-green-200">
+                                            <group.Icon className="h-5 w-5 shrink-0 text-green-600" />
+                                            {group.name}
+                                        </h3>
+                                        <div className="grid md:grid-cols-2 lg:grid-cols-1 gap-4">
+                                            {group.cards.map((card, i) => (
+                                                <div
+                                                    key={card.title}
+                                                    className={`bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500${i === group.cards.length - 1 && group.cards.length % 2 === 1 ? ' md:col-span-2 lg:col-span-1' : ''}`}
+                                                >
+                                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
+                                                        <Check className="h-5 w-5 shrink-0 text-green-600" />
+                                                        {card.title}
+                                                    </h4>
+                                                    <p className="text-gray-600">{card.description}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         </div>
 
@@ -291,12 +277,12 @@ const Programs = () => {
                     </div>
                 </section>
 
-                {/* Middle School Subjects Section */}
+                {/* Middle School Math Section */}
                 <section id="middle-school" className="mb-24 scroll-mt-24">
                     <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border-t-4 border-amber-500">
-                        <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 mb-10 text-left">
+                        <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 text-left">
                             <div className="lg:w-1/2 w-full h-64 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-                                <img src={middleImage} alt="Middle School Subjects" className="w-full h-full object-cover" />
+                                <img src={middleImage} alt="Middle School Math" className="w-full h-full object-cover" />
                             </div>
                             <div className="lg:w-1/2">
                                 <div className="flex items-center gap-4 mb-6">
@@ -304,104 +290,41 @@ const Programs = () => {
                                         <GraduationCap className="h-10 w-10 text-amber-600" />
                                     </div>
                                     <div>
-                                        <h2 className="text-3xl md:text-4xl font-bold text-primary">Middle School Subjects</h2>
+                                        <h2 className="text-3xl md:text-4xl font-bold text-primary">Middle School Math</h2>
                                         <p className="text-gray-600 mt-1">Build confidence before high school</p>
                                     </div>
                                 </div>
                                 <p className="text-gray-600 text-lg leading-relaxed mb-6">
-                                    We help middle schoolers strengthen their core math and science skills so they start high school prepared.
+                                    We help middle schoolers build strong math skills at every grade, from on-level support to getting ahead with Algebra 1.
                                 </p>
+                                <ul className="space-y-3 mb-8">
+                                    <li className="flex items-start gap-3">
+                                        <Check className="h-5 w-5 shrink-0 text-amber-600 mt-1" />
+                                        <p className="text-gray-600">
+                                            <span className="font-bold text-gray-900">6th Grade Math:</span> Ratios, fractions, and an introduction to equations
+                                        </p>
+                                    </li>
+                                    <li className="flex items-start gap-3">
+                                        <Check className="h-5 w-5 shrink-0 text-amber-600 mt-1" />
+                                        <p className="text-gray-600">
+                                            <span className="font-bold text-gray-900">7th Grade Math:</span> Proportions, integers, and expressions
+                                        </p>
+                                    </li>
+                                    <li className="flex items-start gap-3">
+                                        <Check className="h-5 w-5 shrink-0 text-amber-600 mt-1" />
+                                        <p className="text-gray-600">
+                                            <span className="font-bold text-gray-900">8th Grade Math:</span> Math 8 (Pre-Algebra) for on-level students, or Algebra 1, a high school course many take early
+                                        </p>
+                                    </li>
+                                </ul>
+                                <Link
+                                    to="/contact"
+                                    state={{ program: 'Middle School Math' }}
+                                    className="block sm:inline-block w-full sm:w-auto text-center bg-amber-700 hover:bg-amber-800 text-white px-8 py-4 rounded-lg font-bold text-lg transition-colors shadow-lg"
+                                >
+                                    Enquire About Middle School Math
+                                </Link>
                             </div>
-                        </div>
-
-                        <div className="bg-gradient-to-br from-amber-50 to-orange-50 p-8 rounded-xl mb-6">
-                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-amber-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-amber-600" />
-                                        6th–8th Grade Math
-                                    </h4>
-                                    <p className="text-gray-600">Core concepts and problem-solving skills for every middle school grade</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-amber-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-amber-600" />
-                                        Science
-                                    </h4>
-                                    <p className="text-gray-600">Building curiosity and strong fundamentals for high school science</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-amber-500 md:col-span-2 lg:col-span-1">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-amber-600" />
-                                        Algebra 1 (8th Grade)
-                                    </h4>
-                                    <p className="text-gray-600">A high school course that many students take early, in 8th grade</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="text-center">
-                            <Link
-                                to="/contact"
-                                state={{ program: 'Middle School Subjects' }}
-                                className="inline-block bg-amber-700 hover:bg-amber-800 text-white px-8 py-4 rounded-lg font-bold text-lg transition-colors shadow-lg"
-                            >
-                                Enquire About Middle School Subjects
-                            </Link>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Computer Science Section */}
-                <section id="computer-science" className="mb-24 scroll-mt-24">
-                    <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border-t-4 border-indigo-500">
-                        <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 mb-10 text-left">
-                            <div className="lg:w-1/2">
-                                <div className="flex items-center gap-4 mb-6">
-                                    <div className="bg-indigo-100 p-4 rounded-full">
-                                        <Code className="h-10 w-10 text-indigo-600" />
-                                    </div>
-                                    <div>
-                                        <h2 className="text-3xl md:text-4xl font-bold text-primary">Computer Science</h2>
-                                        <p className="text-gray-600 mt-1">Stand out to college admissions officers with technical fluency</p>
-                                    </div>
-                                </div>
-                                <p className="text-gray-600 text-lg leading-relaxed mb-6">
-                                    From Python programming to cloud architecture, we prepare students for the future. Our project-based approach ensures students build real-world skills that stand out.
-                                </p>
-                            </div>
-                            <div className="lg:w-1/2 w-full h-64 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-                                <img src={techImage} alt="Computer Science" className="w-full h-full object-cover" />
-                            </div>
-                        </div>
-
-                        <div className="bg-gradient-to-br from-indigo-50 to-purple-50 p-8 rounded-xl mb-6">
-                            <div className="grid md:grid-cols-2 gap-4">
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-indigo-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-indigo-600" />
-                                        Cloud Computing
-                                    </h4>
-                                    <p className="text-gray-600">Introduction to modern cloud architecture</p>
-                                </div>
-                                <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-indigo-500">
-                                    <h4 className="font-bold text-lg text-gray-900 mb-2 flex items-center gap-2">
-                                        <Check className="h-5 w-5 shrink-0 text-indigo-600" />
-                                        Python Programming
-                                    </h4>
-                                    <p className="text-gray-600">From basics to data handling</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="text-center">
-                            <Link
-                                to="/contact"
-                                state={{ program: 'Computer Science' }}
-                                className="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition-colors shadow-lg"
-                            >
-                                Enquire About CS Tutoring
-                            </Link>
                         </div>
                     </div>
                 </section>

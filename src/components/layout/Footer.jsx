@@ -22,7 +22,7 @@ const Footer = () => {
                         <ul className="space-y-2">
                             <li><Link to="/programs#sat-prep" className="hover:text-accent transition-colors">K2C SAT Prep</Link></li>
                             <li><Link to="/programs#high-school" className="hover:text-accent transition-colors">High School Subjects</Link></li>
-                            <li><Link to="/programs#middle-school" className="hover:text-accent transition-colors">Middle School Subjects</Link></li>
+                            <li><Link to="/programs#middle-school" className="hover:text-accent transition-colors">Middle School Math</Link></li>
                             <li><Link to="/programs#computer-science" className="hover:text-accent transition-colors">Computer Science</Link></li>
                             <li><Link to="/programs#college-admissions" className="hover:text-accent transition-colors">College Application Support</Link></li>
                         </ul>

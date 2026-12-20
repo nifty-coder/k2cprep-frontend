@@ -1,29 +1,29 @@
 // Keep in sync with server/testimonialCategories.js.
-// tagLabel (client only) disambiguates labels shown on a card or list, where the group heading is absent.
 export const TESTIMONIAL_CATEGORIES = [
     { slug: 'sat', label: 'SAT', children: [] },
     {
         slug: 'high-school',
         label: 'High School Subjects',
         children: [
-            { slug: 'high-school/ap-calculus-ab', label: 'AP Calculus AB' },
-            { slug: 'high-school/ap-calculus-bc', label: 'AP Calculus BC' },
+            { slug: 'high-school/ap-calculus', label: 'AP Calculus AB / BC' },
             { slug: 'high-school/ap-precalculus', label: 'AP Precalculus' },
+            { slug: 'high-school/ap-statistics', label: 'AP Statistics' },
+            { slug: 'high-school/geometry', label: 'Geometry' },
+            { slug: 'high-school/algebra-2', label: 'Algebra 2' },
             { slug: 'high-school/biology', label: 'Biology (Regular, Honors & AP)' },
             { slug: 'high-school/chemistry', label: 'Chemistry (Regular, Honors & AP)' },
             { slug: 'high-school/physics', label: 'Physics (Regular, Honors & AP)' },
-            { slug: 'high-school/algebra-1', label: 'Algebra 1' },
-            { slug: 'high-school/algebra-2', label: 'Algebra 2' },
             { slug: 'high-school/ap-csp', label: 'AP Computer Science Principles' },
             { slug: 'high-school/ap-csa', label: 'AP Computer Science A' },
         ],
     },
     {
         slug: 'middle-school',
-        label: 'Middle School Subjects',
+        label: 'Middle School Math',
         children: [
-            { slug: 'middle-school/math', label: '6th–8th Grade Math' },
-            { slug: 'middle-school/science', label: 'Science', tagLabel: 'Middle School Science' },
+            { slug: 'middle-school/math-6', label: '6th Grade Math' },
+            { slug: 'middle-school/math-7', label: '7th Grade Math' },
+            { slug: 'middle-school/math-8', label: 'Math 8 (Pre-Algebra)' },
             { slug: 'middle-school/algebra-1', label: 'Algebra 1 (8th Grade)' },
         ],
     },
@@ -55,15 +55,7 @@ export const CATEGORY_LABELS = Object.fromEntries(
     ])
 );
 
-const TAG_LABELS = Object.fromEntries(
-    TESTIMONIAL_CATEGORIES.flatMap((group) => [
-        [group.slug, group.label],
-        ...group.children.map((child) => [child.slug, child.tagLabel || child.label]),
-    ])
-);
-
-// Label for a tag shown without its group heading. Unknown tags display as-is.
-export const getCategoryLabel = (slug) => (Object.hasOwn(TAG_LABELS, slug) ? TAG_LABELS[slug] : slug);
+export const getCategoryLabel = (slug) => (Object.hasOwn(CATEGORY_LABELS, slug) ? CATEGORY_LABELS[slug] : slug);
 
 export const isValidCategory = (slug) => Object.hasOwn(CATEGORY_LABELS, slug);
 
