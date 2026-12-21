@@ -25,6 +25,7 @@ const Footer = () => {
                             <li><Link to="/why-k2c" className={linkClass}>Why K2C Prep</Link></li>
                             <li><Link to="/programs" className={linkClass}>Programs</Link></li>
                             <li><Link to="/testimonials" className={linkClass}>Testimonials</Link></li>
+                            <li><Link to="/privacy" className={linkClass}>Privacy Policy</Link></li>
                         </ul>
                     </div>
 

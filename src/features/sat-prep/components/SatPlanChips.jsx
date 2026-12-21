@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import SatScrollIndicator from './SatScrollIndicator';
 
 // A sideways-scrolling row of plan names that sticks under the navbar (h-20, md:h-24).
 const SatPlanChips = ({ plans, currentId, onSelect }) => {
@@ -14,7 +15,7 @@ const SatPlanChips = ({ plans, currentId, onSelect }) => {
 
     return (
         <nav aria-label="Jump to a plan" className="sticky top-20 md:top-24 z-20 -mx-4 sm:-mx-8 border-b border-gray-200 bg-white">
-            <ul ref={rowRef} className="relative flex gap-2 overflow-x-auto px-4 sm:px-8 py-2">
+            <ul ref={rowRef} className="relative flex gap-2 overflow-x-auto px-4 sm:px-8 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {plans.map((plan) => {
                     const current = plan.id === currentId;
                     return (
@@ -31,6 +32,7 @@ const SatPlanChips = ({ plans, currentId, onSelect }) => {
                     );
                 })}
             </ul>
+            <SatScrollIndicator scrollerRef={rowRef} contentKey={plans.map((plan) => plan.name).join('|')} />
         </nav>
     );
 };

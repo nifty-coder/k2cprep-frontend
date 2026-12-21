@@ -62,6 +62,14 @@ const Navbar = () => {
                                 Contact
                             </Link>
 
+                            {/* Privacy Policy */}
+                            <Link
+                                to="/privacy"
+                                className={`px-2 xl:px-3 whitespace-nowrap py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isActive('/privacy')}`}
+                            >
+                                Privacy Policy
+                            </Link>
+
                             <Link
                                 to="https://myhub.k2cprep.com"
                                 target="_blank"
@@ -133,6 +141,15 @@ const Navbar = () => {
                             className={`block px-3 py-2.5 rounded-md text-base font-medium ${location.pathname === '/contact' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
                         >
                             Contact
+                        </Link>
+
+                        {/* Privacy Policy */}
+                        <Link
+                            to="/privacy"
+                            onClick={() => setIsOpen(false)}
+                            className={`block px-3 py-2.5 rounded-md text-base font-medium ${location.pathname === '/privacy' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
+                        >
+                            Privacy Policy
                         </Link>
 
                         <Link
