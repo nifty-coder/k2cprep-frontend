@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>K2C Prep social share image (1200×630)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;900&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #fff; }
+  body { display: flex; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { width: 760px; height: 630px; padding: 60px 40px 60px 64px; display: flex; flex-direction: column; justify-content: space-between; }
+  /* The logo file is a 400×400 square with wide transparent padding: crop to the artwork. */
+  .logo { width: 356px; height: 156px; overflow: hidden; position: relative; }
+  .logo img { position: absolute; width: 400px; height: 400px; left: -27px; top: -118px; }
+  h1 { font-size: 60px; line-height: 1.08; font-weight: 900; letter-spacing: -0.025em; color: #000; text-wrap: balance; }
+  .bar { width: 96px; height: 8px; border-radius: 4px; background: #be2226; margin: 24px 0 20px; }
+  p { font-size: 24px; line-height: 1.4; font-weight: 500; color: #4b5563; text-wrap: balance; }
+  aside { width: 440px; height: 630px; background: #000; color: #fff; padding: 60px 60px 60px 48px; display: flex; flex-direction: column; justify-content: space-between; }
+  ul { list-style: none; display: flex; flex-direction: column; gap: 40px; padding-top: 24px; }
+  li { border-left: 6px solid #be2226; padding-left: 22px; font-size: 32px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+  .url { font-size: 30px; font-weight: 600; color: #d1d5db; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="../../src/assets/k2c-logo-transparent.png" alt="K2C Prep, Keys to College"></div>
+  <div>
+    <h1>Your Partner from Middle School to College Acceptance.</h1>
+    <div class="bar"></div>
+    <p>SAT Prep · Math &amp; Science Tutoring<br>College Applications</p>
+  </div>
+</main>
+<aside>
+  <ul>
+    <li>Comprehensive programs capped at 7&nbsp;students</li>
+    <li>Expert online coaching</li>
+    <li>Free initial consultation</li>
+  </ul>
+  <div class="url">k2cprep.com</div>
+</aside>
+<script>
+  // render.sh reads this to make sure the screenshot did not use a fallback font.
+  document.fonts.ready.then(() => {
+    const loaded = [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Inter' && f.status === 'loaded');
+    document.documentElement.dataset.inter = loaded ? 'loaded' : 'missing';
+  });
+</script>
+</body>
+</html>
