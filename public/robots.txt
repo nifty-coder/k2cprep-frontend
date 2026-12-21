@@ -1,8 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 
 # Specifically allow Googlebot-Image to crawl icons
 User-agent: Googlebot-Image
 Allow: /favicon*.png
 Allow: /apple-touch-icon.png
 Allow: /android-chrome*.png
+
+Sitemap: https://k2cprep.com/sitemap.xml

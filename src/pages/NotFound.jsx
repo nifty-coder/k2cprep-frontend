@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Home, ArrowLeft, Search, BookOpen, Mail } from 'lucide-react';
+import Seo from '@/features/seo/Seo';
 
 const NotFound = () => {
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -23,6 +24,7 @@ const NotFound = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-red-50/20 relative overflow-hidden">
+            <Seo title="Page Not Found | K2C Prep" description="The page you are looking for does not exist or has been moved." noindex />
             {/* Animated Background Elements */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 {/* Floating Orbs */}
@@ -41,11 +43,11 @@ const NotFound = () => {
             </div>
 
             {/* Main Content */}
-            <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8 py-16">
+            <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
                 {/* 404 Number with Gradient */}
                 <div className="mb-8 relative">
                     <h1
-                        className="text-[12rem] sm:text-[16rem] md:text-[20rem] font-black leading-none select-none"
+                        className="text-[length:clamp(8rem,40vw,20rem)] font-black leading-none select-none"
                         style={{
                             background: 'linear-gradient(135deg, #000000 0%, #be2226 50%, #000000 100%)',
                             WebkitBackgroundClip: 'text',
@@ -110,7 +112,7 @@ const NotFound = () => {
                                 <Link
                                     key={link.to}
                                     to={link.to}
-                                    className="group bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-gray-200/50 hover:border-accent/30 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                                    className="group bg-white/80 backdrop-blur-sm rounded-2xl p-6 sm:p-4 md:p-6 border border-gray-200/50 hover:border-accent/30 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
                                 >
                                     <div className="flex flex-col items-center text-center gap-3">
                                         {/* Icon Container */}
@@ -137,7 +139,7 @@ const NotFound = () => {
                 {/* Help Text */}
                 <div className="mt-16 text-center">
                     <p className="text-sm text-gray-400">
-                        Need help? <Link to="/contact" className="text-accent hover:text-accent-hover font-bold underline decoration-2 underline-offset-2 transition-colors">Contact us</Link>
+                        Need help? <Link to="/contact" className="inline-block py-3 text-accent hover:text-accent-hover font-bold underline decoration-2 underline-offset-2 transition-colors">Contact us</Link>
                     </p>
                 </div>
             </div>

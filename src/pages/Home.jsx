@@ -6,14 +6,15 @@ import {
     Shield,
     PenTool
 } from 'lucide-react';
-import { usePrograms } from '../programs/ProgramsContext';
-import { buildHomeTags } from '../programs/derive';
-import heroStudent from '../assets/hero-student.png';
-import mathV2Image from '../assets/math-v2.png';
-import satMasteryImage from '../assets/sat-mastery.jpg';
-import mathImage from '../assets/math.png';
-import techImage from '../assets/technology.png';
-import collegeImage from '../assets/college-campus.png';
+import { usePrograms } from '@/features/programs/state/ProgramsContext';
+import { buildHomeTags } from '@/features/programs/lib/derive';
+import Seo from '@/features/seo/Seo';
+import { organizationLd, websiteLd } from '@/features/seo/structuredData';
+import mathV2Image from '@/assets/math-v2.png';
+import satMasteryImage from '@/assets/sat-mastery.jpg';
+import collegeImage from '@/assets/college-campus.png';
+
+const HOME_LD = [organizationLd(), websiteLd()];
 
 const Home = () => {
     const { programs, status } = usePrograms();
@@ -21,8 +22,9 @@ const Home = () => {
     const tagsLoading = status === 'loading' && coreTags.length === 0;
     return (
         <div className="bg-white">
+            <Seo path="/" jsonLd={HOME_LD} />
             {/* Hero Section */}
-            <section className="bg-primary pt-16 sm:pt-20 pb-12 sm:pb-16 text-white relative overflow-hidden">
+            <section className="bg-primary pt-12 sm:pt-20 pb-12 sm:pb-16 text-white relative overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     <div className="text-center max-w-4xl mx-auto mb-4 sm:mb-8">
                         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-4 sm:mb-6 tracking-tight">
@@ -56,11 +58,11 @@ const Home = () => {
                         </p>
                     </div>
 
-                    <div className="flex flex-col lg:flex-row items-stretch gap-8">
+                    <div className="flex flex-col lg:flex-row items-stretch gap-8 lg:gap-3 xl:gap-8 max-w-2xl lg:max-w-none mx-auto">
                         {/* Step 1: GPA Excellence */}
                         <div className="bg-white rounded-3xl shadow-lg border border-gray-100 hover:shadow-2xl transition-all hover:-translate-y-1 flex-1 w-full flex flex-col group overflow-hidden">
-                            <div className="h-48 overflow-hidden relative">
-                                <img src={mathV2Image} alt="Math and CS Excellence" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                            <div className="h-48 sm:h-56 lg:h-48 overflow-hidden relative">
+                                <img src={mathV2Image} alt="Math and CS Excellence" width="1024" height="1024" loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent opacity-60"></div>
                                 <div className="absolute bottom-4 left-6">
                                     <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center shadow-lg">
@@ -68,7 +70,7 @@ const Home = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="p-6 sm:p-8 pt-4 flex flex-col flex-1">
+                            <div className="p-6 sm:p-8 lg:p-6 xl:p-8 pt-4 flex flex-col flex-1">
                                 <h3 className="text-2xl font-black text-primary mb-2">Step 1: GPA Excellence</h3>
                                 <h4 className="text-xs font-black text-accent uppercase tracking-widest mb-4">Math, Science & Computer Science</h4>
                                 <p className="text-gray-600 mb-8 leading-relaxed text-sm sm:text-base">
@@ -95,13 +97,13 @@ const Home = () => {
 
                         {/* Arrow 1 */}
                         <div className="hidden lg:flex items-center text-accent/30">
-                            <ArrowRight className="h-10 w-10" strokeWidth={3} />
+                            <ArrowRight className="h-8 w-8 xl:h-10 xl:w-10" strokeWidth={3} />
                         </div>
 
                         {/* Step 2: SAT Mastery */}
                         <div className="bg-white rounded-3xl shadow-lg border-t-8 border-accent hover:shadow-2xl transition-all hover:-translate-y-1 relative flex-1 w-full flex flex-col group overflow-hidden">
-                            <div className="h-48 overflow-hidden relative">
-                                <img src={satMasteryImage} alt="SAT Mastery" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                            <div className="h-48 sm:h-56 lg:h-48 overflow-hidden relative">
+                                <img src={satMasteryImage} alt="SAT Mastery" width="959" height="553" loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent opacity-60"></div>
                                 <div className="absolute bottom-4 left-6">
                                     <div className="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center shadow-lg">
@@ -109,7 +111,7 @@ const Home = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="p-6 sm:p-8 pt-4 flex flex-col flex-1">
+                            <div className="p-6 sm:p-8 lg:p-6 xl:p-8 pt-4 flex flex-col flex-1">
                                 <h3 className="text-2xl font-black text-primary mb-2">Step 2: SAT Mastery</h3>
                                 <h4 className="text-xs font-black text-accent uppercase tracking-widest mb-4">Elite Test Scores</h4>
                                 <p className="text-gray-600 mb-8 leading-relaxed text-sm sm:text-base">
@@ -132,13 +134,13 @@ const Home = () => {
 
                         {/* Arrow 2 */}
                         <div className="hidden lg:flex items-center text-accent/30">
-                            <ArrowRight className="h-10 w-10" strokeWidth={3} />
+                            <ArrowRight className="h-8 w-8 xl:h-10 xl:w-10" strokeWidth={3} />
                         </div>
 
                         {/* Step 3: College Essays */}
                         <div className="bg-white rounded-3xl shadow-lg border border-gray-100 hover:shadow-2xl transition-all hover:-translate-y-1 flex-1 w-full flex flex-col group overflow-hidden">
-                            <div className="h-48 overflow-hidden relative">
-                                <img src={collegeImage} alt="College Essays" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                            <div className="h-48 sm:h-56 lg:h-48 overflow-hidden relative">
+                                <img src={collegeImage} alt="College Essays" width="1024" height="1024" loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent opacity-60"></div>
                                 <div className="absolute bottom-4 left-6">
                                     <div className="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center shadow-lg">
@@ -146,7 +148,7 @@ const Home = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="p-6 sm:p-8 pt-4 flex flex-col flex-1">
+                            <div className="p-6 sm:p-8 lg:p-6 xl:p-8 pt-4 flex flex-col flex-1">
                                 <h3 className="text-2xl font-black text-primary mb-2">Step 3: College Essays</h3>
                                 <h4 className="text-xs font-black text-accent uppercase tracking-widest mb-4">Stand Out to Admissions</h4>
                                 <p className="text-gray-600 mb-8 leading-relaxed text-sm sm:text-base">
@@ -171,13 +173,13 @@ const Home = () => {
             </section>
 
             {/* CTA Strip */}
-            <section className="bg-primary py-16">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between">
+            <section className="bg-primary py-12 sm:py-16">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between md:gap-8 text-center md:text-left">
                     <div className="mb-8 md:mb-0">
                         <h2 className="text-2xl font-bold text-white mb-2">Ready to build your blueprint?</h2>
                         <p className="text-blue-200">Schedule your free initial consultation today.</p>
                     </div>
-                    <Link to="/contact" className="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-bold rounded-md text-primary bg-white hover:bg-gray-100 transition-colors">
+                    <Link to="/contact" className="inline-flex items-center justify-center shrink-0 px-8 py-3 border border-transparent text-base font-bold rounded-md text-primary bg-white hover:bg-gray-100 transition-colors">
                         Get Started
                     </Link>
                 </div>

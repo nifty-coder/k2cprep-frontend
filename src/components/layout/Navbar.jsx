@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, BookOpen } from 'lucide-react';
-import logo from '../../assets/k2c-logo-transparent.png';
+import logo from '@/assets/k2c-logo-transparent.png';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -15,8 +15,8 @@ const Navbar = () => {
         <nav className="bg-white text-primary sticky top-0 z-50 shadow-md">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-20 md:h-24">
-                    <div className="flex items-center shrink-0">
-                        <Link to="/" className="flex items-center space-x-2 shrink-0">
+                    <div className="flex items-center shrink-0 h-full">
+                        <Link to="/" className="flex items-center space-x-2 shrink-0 h-full overflow-hidden">
                             <img src={logo} alt="K2C Prep Logo" className="h-50 w-auto max-w-none shrink-0" />
                         </Link>
                     </div>
@@ -75,7 +75,7 @@ const Navbar = () => {
                         <button
                             onClick={() => setIsOpen(!isOpen)}
                             type="button"
-                            className="inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-primary hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent"
+                            className="inline-flex items-center justify-center p-2.5 rounded-md text-gray-500 hover:text-primary hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent"
                             aria-controls="mobile-menu"
                             aria-expanded="false"
                         >
@@ -88,13 +88,13 @@ const Navbar = () => {
 
             {/* Mobile menu, show/hide based on menu state. */}
             {isOpen && (
-                <div className="lg:hidden bg-white border-t border-gray-100" id="mobile-menu">
+                <div className="lg:hidden bg-white border-t border-gray-100 max-h-[calc(100dvh-5rem)] md:max-h-[calc(100dvh-6rem)] overflow-y-auto" id="mobile-menu">
                     <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
                         {/* Home */}
                         <Link
                             to="/"
                             onClick={() => setIsOpen(false)}
-                            className={`block px-3 py-2 rounded-md text-base font-medium ${location.pathname === '/' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
+                            className={`block px-3 py-2.5 rounded-md text-base font-medium ${location.pathname === '/' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
                         >
                             Home
                         </Link>
@@ -103,7 +103,7 @@ const Navbar = () => {
                         <Link
                             to="/why-k2c"
                             onClick={() => setIsOpen(false)}
-                            className={`block px-3 py-2 rounded-md text-base font-medium ${location.pathname === '/why-k2c' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
+                            className={`block px-3 py-2.5 rounded-md text-base font-medium ${location.pathname === '/why-k2c' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
                         >
                             Why K2C
                         </Link>
@@ -112,7 +112,7 @@ const Navbar = () => {
                         <Link
                             to="/programs"
                             onClick={() => setIsOpen(false)}
-                            className={`block px-3 py-2 rounded-md text-base font-medium ${location.pathname === '/programs' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
+                            className={`block px-3 py-2.5 rounded-md text-base font-medium ${location.pathname === '/programs' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
                         >
                             Programs
                         </Link>
@@ -121,7 +121,7 @@ const Navbar = () => {
                         <Link
                             to="/testimonials"
                             onClick={() => setIsOpen(false)}
-                            className={`block px-3 py-2 rounded-md text-base font-medium ${location.pathname === '/testimonials' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
+                            className={`block px-3 py-2.5 rounded-md text-base font-medium ${location.pathname === '/testimonials' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
                         >
                             Testimonials
                         </Link>
@@ -130,7 +130,7 @@ const Navbar = () => {
                         <Link
                             to="/contact"
                             onClick={() => setIsOpen(false)}
-                            className={`block px-3 py-2 rounded-md text-base font-medium ${location.pathname === '/contact' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
+                            className={`block px-3 py-2.5 rounded-md text-base font-medium ${location.pathname === '/contact' ? 'bg-gray-50 text-accent' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
                         >
                             Contact
                         </Link>
