@@ -16,7 +16,7 @@ const Navbar = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-20 md:h-24">
                     <div className="flex items-center shrink-0 h-full">
-                        <Link to="/" className="flex items-center space-x-2 shrink-0 h-full overflow-hidden">
+                        <Link to="/" onClick={() => setIsOpen(false)} className="flex items-center space-x-2 shrink-0 h-full overflow-hidden">
                             <img src={logo} alt="K2C Prep Logo" className="h-50 w-auto max-w-none shrink-0" />
                         </Link>
                     </div>

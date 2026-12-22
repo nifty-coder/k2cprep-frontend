@@ -9,6 +9,9 @@ import { usePrograms } from '@/features/programs/state/ProgramsContext';
 import { buildCategories, buildLabelMap } from '@/features/programs/lib/derive';
 import Seo from '@/features/seo/Seo';
 
+// Filtering changes the URL but should not send the visitor back to the top.
+const KEEP_SCROLL = { state: { keepScroll: true } };
+
 const Testimonials = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const { testimonials, status, errorMessage, retry } = useTestimonials();
@@ -31,7 +34,7 @@ const Testimonials = () => {
             if (value) next.set(key, value);
             else next.delete(key);
             return next;
-        });
+        }, KEEP_SCROLL);
     }, [setSearchParams]);
 
     const resetFilters = () => {
@@ -40,7 +43,7 @@ const Testimonials = () => {
             next.delete('category');
             next.delete('role');
             return next;
-        });
+        }, KEEP_SCROLL);
     };
 
     const visible = useMemo(
