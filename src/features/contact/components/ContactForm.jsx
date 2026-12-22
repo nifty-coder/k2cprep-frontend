@@ -22,7 +22,7 @@ const ContactForm = () => {
         message: '',
         program: initialSelection.program,
         subcategory: initialSelection.subcategory,
-        subject: ''
+        subject: initialSelection.subject
     });
     const [status, setStatus] = useState('');
     const [statusType, setStatusType] = useState(''); // 'success', 'error', 'loading'
@@ -51,7 +51,7 @@ const ContactForm = () => {
         setSelectionPending(false);
         // Never overwrite a choice the visitor already made.
         if (touchedRef.current) return;
-        setFormData(prev => ({ ...prev, program: selection.program, subcategory: selection.subcategory, subject: '' }));
+        setFormData(prev => ({ ...prev, program: selection.program, subcategory: selection.subcategory, subject: selection.subject }));
     }, [contactPrograms, programsStatus, satStatus, location.key, location.state, hasRequest]);
 
     // The saved selection may name a program that has since been removed or hidden.

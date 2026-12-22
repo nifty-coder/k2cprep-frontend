@@ -2,11 +2,12 @@
 export const SAT_UNSURE_LABEL = 'Not sure yet';
 
 const toChoices = (values) => values.map((value) => ({ value, label: value }));
-const SECTION_SUBJECTS = toChoices(['Math', 'Reading & Writing']);
-const PREMIUM_SUBJECTS = [{ value: 'Full SAT', label: 'Full SAT (Math + Reading & Writing)' }, ...SECTION_SUBJECTS];
+export const SAT_FULL_SUBJECT = 'Full SAT';
+// The subject choices for every plan and the premium package.
+const SAT_SUBJECTS = [{ value: SAT_FULL_SUBJECT, label: 'Full SAT (Math + Reading & Writing)' }, ...toChoices(['Math', 'Reading & Writing'])];
 
-// The full test is just the plan name; every other price option is named after the plan.
-export const satPlanLabel = (planName, option) => (option.id === 'full' ? planName : `${planName} – ${option.name}`);
+// How a plan's Contact button is named in click counts. The contact form lists the plan name alone.
+export const satPlanClickLabel = (planName, option) => `${planName} – ${option.name}`;
 
 export const satPremiumLabel = (premium) => (premium.detail ? `${premium.title} – ${premium.detail}` : premium.title);
 
@@ -20,11 +21,8 @@ export const satContactEntries = (sat) => {
     if (!sat) return [];
     const entries = [
         { label: SAT_UNSURE_LABEL },
-        ...sat.plans.flatMap((plan) => sat.options.map((option) => ({
-            label: satPlanLabel(plan.name, option),
-            subjects: option.id === 'single' ? SECTION_SUBJECTS : undefined,
-        }))),
-        ...(sat.premium.isVisible ? [{ label: satPremiumLabel(sat.premium), subjects: PREMIUM_SUBJECTS }] : []),
+        ...sat.plans.map((plan) => ({ label: plan.name, subjects: SAT_SUBJECTS })),
+        ...(sat.premium.isVisible ? [{ label: satPremiumLabel(sat.premium), subjects: SAT_SUBJECTS }] : []),
         ...sat.addOns.flatMap(satAddOnLabels).map((label) => ({ label })),
     ];
     // Two entries can read the same (add-ons may share a title); the form lists each label once.

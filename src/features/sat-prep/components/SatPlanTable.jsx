@@ -2,7 +2,7 @@ import React from 'react';
 import { BookOpen, Calculator, CalendarDays, FileText, MessageSquare, MonitorSmartphone, Target, Users, Video } from 'lucide-react';
 import SatContactLink from './SatContactLink';
 import SatValueIcon from './SatValueIcon';
-import { badgeClass, isNotIncluded, planCell, planPrice, valueStatus } from '../lib/satPlanValues';
+import { badgeClass, isNotIncluded, planCell, planPrice, rowHeadlineStyle, valueStatus } from '../lib/satPlanValues';
 
 // Column widths as percentages [label, each plan], keyed by the number of plans.
 const COLUMN_WIDTHS = { 1: [30, 70], 2: [22, 39], 3: [19, 27], 4: [16, 21], 5: [15, 17], 6: [13, 14.5] };
@@ -31,9 +31,12 @@ const sideBorders = (plan) => (plan.highlighted ? 'border-x-2 border-x-accent/60
 
 const stickyColumn = 'sticky left-0 z-30 border-r border-r-gray-200';
 
-// With several lines the first is the headline and the rest are detail.
+// With several lines the first is the headline and the rest are detail. The headline is bold or not
+// for the whole row (see rowHeadlineStyle).
+const HEADLINE_CLASSES = { bold: 'font-semibold text-gray-900', mixed: 'text-gray-900', single: '' };
+
 // "✓ …" and "Included …" get a green check; blank, "Not included" and "None" values get a red X.
-const CellValue = ({ lines }) => {
+const CellValue = ({ lines, headlineStyle }) => {
     if (isNotIncluded(lines)) {
         return (
             <>
@@ -50,7 +53,7 @@ const CellValue = ({ lines }) => {
     return (
         <>
             {status && <SatValueIcon status={status} className="mx-auto mb-1.5" />}
-            <span className={`block ${rest.length ? 'font-semibold text-gray-900' : ''} ${status === 'missing' ? 'text-gray-600' : ''}`}>{headline}</span>
+            <span className={`block ${HEADLINE_CLASSES[headlineStyle]} ${status === 'missing' ? 'text-gray-600' : ''}`}>{headline}</span>
             {rest.map((line, index) => <span key={index} className="mt-0.5 block text-xs text-gray-600">{line}</span>)}
         </>
     );
@@ -97,6 +100,7 @@ const SatPlanTable = ({ record, option, preview = false }) => {
                         {rows.map((row, rowIndex) => {
                             const striped = rowIndex % 2 === 1;
                             const Icon = ROW_ICONS.get(row.id);
+                            const headlineStyle = rowHeadlineStyle(plans, option.id, row.id);
                             return (
                                 <tr key={row.id} className="group">
                                     <th scope="row" className={`${stickyColumn} border-b border-b-gray-200 px-3 py-5 text-left font-bold text-gray-900 xl:px-4 ${cellBackground(null, striped)}`}>
@@ -107,7 +111,7 @@ const SatPlanTable = ({ record, option, preview = false }) => {
                                     </th>
                                     {plans.map((plan) => (
                                         <td key={plan.id} className={`border-b border-b-gray-200 px-3 py-5 text-center leading-relaxed text-gray-700 ${cellBackground(plan, striped)} ${sideBorders(plan)}`}>
-                                            <CellValue lines={planCell(plan, option.id, row.id)} />
+                                            <CellValue lines={planCell(plan, option.id, row.id)} headlineStyle={headlineStyle} />
                                         </td>
                                     ))}
                                 </tr>

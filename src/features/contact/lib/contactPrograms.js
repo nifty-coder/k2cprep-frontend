@@ -33,8 +33,8 @@ export const getSubcategories = (contactPrograms, program) => contactPrograms.fi
 // The second choice an option asks for, as {value, label} pairs; empty when it asks for none.
 export const getSubjects = (contactPrograms, program, subcategory) => contactPrograms.find((p) => p.label === program)?.subjects?.[subcategory] || [];
 
-// Maps router state to a selection. Accepts {program, subcategory} labels (SAT buttons) or
-// {programId, itemId} (Enquire buttons). `resolved` is false when a request names a program or
+// Maps router state to a selection. Accepts {program, subcategory, subject} labels (SAT buttons) or
+// {programId, itemId} (Enquire buttons). A subject the option does not offer is dropped. `resolved` is false when a request names a program or
 // SAT option that is not (yet) in the list, so the caller can wait for data and try again;
 // `waitsFor` says which data ('programs' or 'sat').
 export const resolveContactSelection = (contactPrograms, state) => {
@@ -43,7 +43,7 @@ export const resolveContactSelection = (contactPrograms, state) => {
     let match = null;
     if (typeof requested.programId === 'string') match = contactPrograms.find((p) => p.id === requested.programId) || null;
     else if (typeof requested.program === 'string') match = contactPrograms.find((p) => p.label === requested.program) || null;
-    if (!match) return { program: DEFAULT_PROGRAM, subcategory: '', resolved: !wantsProgram, waitsFor: 'programs' };
+    if (!match) return { program: DEFAULT_PROGRAM, subcategory: '', subject: '', resolved: !wantsProgram, waitsFor: 'programs' };
     let subcategory = '';
     if (typeof requested.itemId === 'string' && match.itemIds && Object.hasOwn(match.itemIds, requested.itemId)) {
         subcategory = match.itemIds[requested.itemId];
@@ -51,5 +51,6 @@ export const resolveContactSelection = (contactPrograms, state) => {
         subcategory = requested.subcategory;
     }
     const missingSatOption = match.id === 'sat' && Boolean(requested.subcategory) && !subcategory;
-    return { program: match.label, subcategory, resolved: !missingSatOption, waitsFor: 'sat' };
+    const subject = match.subjects?.[subcategory]?.some((o) => o.value === requested.subject) ? requested.subject : '';
+    return { program: match.label, subcategory, subject, resolved: !missingSatOption, waitsFor: 'sat' };
 };

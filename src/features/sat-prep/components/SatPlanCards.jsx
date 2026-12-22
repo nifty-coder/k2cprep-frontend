@@ -13,7 +13,7 @@ const SatPlanCards = ({ record, option, preview = false }) => {
             {plans.length > 1 && <SatPlanChips plans={plans} currentId={currentId} onSelect={jumpTo} />}
             <div className="mt-4 space-y-4">
                 {plans.map((plan) => (
-                    <SatPlanCard key={plan.id} ref={register(plan.id)} plan={plan} option={option} rows={rows} preview={preview} />
+                    <SatPlanCard key={plan.id} ref={register(plan.id)} plan={plan} plans={plans} option={option} rows={rows} preview={preview} />
                 ))}
             </div>
         </div>
