@@ -1,15 +1,36 @@
 import React from 'react';
 import SatContactLink from './SatContactLink';
-import { badgeClass, isNotIncluded, planCell, planPrice } from '../lib/satPlanValues';
+import SatValueIcon from './SatValueIcon';
+import { badgeClass, isNotIncluded, planCell, planPrice, valueStatus } from '../lib/satPlanValues';
 
 // With several lines the first is the headline and the rest are detail, as in the table.
-const RowValue = ({ lines }) => {
-    if (isNotIncluded(lines)) return <span className="text-gray-500">Not included</span>;
-    if (lines.length === 1) return lines[0];
+const RowText = ({ lines }) => {
+    if (isNotIncluded(lines)) return <span className="text-gray-600">Not included</span>;
+
+    // The icon stands in for a leading "✓", which stays available to screen readers.
+    const [first, ...rest] = lines;
+    const tick = first.match(/^\s*✓\s*/)?.[0];
+    const headline = tick && first.length > tick.length
+        ? <><span className="sr-only">{tick}</span>{first.slice(tick.length)}</>
+        : first;
+
+    if (!rest.length) return headline;
     return (
         <ul>
-            {lines.map((line, index) => <li key={index} className={index ? 'text-gray-600' : 'font-semibold'}>{line}</li>)}
+            <li className="font-semibold">{headline}</li>
+            {rest.map((line, index) => <li key={index} className="text-gray-600">{line}</li>)}
         </ul>
+    );
+};
+
+const RowValue = ({ lines }) => {
+    const status = valueStatus(lines);
+    if (!status) return <RowText lines={lines} />;
+    return (
+        <div className="flex items-start gap-2">
+            <SatValueIcon status={status} className="-mt-0.5" />
+            <div className="min-w-0"><RowText lines={lines} /></div>
+        </div>
     );
 };
 

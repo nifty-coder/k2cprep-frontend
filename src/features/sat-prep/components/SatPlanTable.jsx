@@ -1,7 +1,8 @@
 import React from 'react';
-import { BookOpen, Calculator, CalendarDays, Check, FileText, MessageSquare, Minus, MonitorSmartphone, Target, Users, Video } from 'lucide-react';
+import { BookOpen, Calculator, CalendarDays, FileText, MessageSquare, MonitorSmartphone, Target, Users, Video } from 'lucide-react';
 import SatContactLink from './SatContactLink';
-import { badgeClass, isNotIncluded, planCell, planPrice } from '../lib/satPlanValues';
+import SatValueIcon from './SatValueIcon';
+import { badgeClass, isNotIncluded, planCell, planPrice, valueStatus } from '../lib/satPlanValues';
 
 // Column widths as percentages [label, each plan], keyed by the number of plans.
 const COLUMN_WIDTHS = { 1: [30, 70], 2: [22, 39], 3: [19, 27], 4: [16, 21], 5: [15, 17], 6: [13, 14.5] };
@@ -31,30 +32,25 @@ const sideBorders = (plan) => (plan.highlighted ? 'border-x-2 border-x-accent/60
 const stickyColumn = 'sticky left-0 z-30 border-r border-r-gray-200';
 
 // With several lines the first is the headline and the rest are detail.
-// "✓ …" and "Included …" get a check; blank and "Not included" or "None" values are muted.
+// "✓ …" and "Included …" get a green check; blank, "Not included" and "None" values get a red X.
 const CellValue = ({ lines }) => {
-    if (!lines.length || isNotIncluded(lines)) {
+    if (isNotIncluded(lines)) {
         return (
             <>
-                <Minus aria-hidden="true" className="mx-auto h-5 w-5 text-gray-500" />
+                <SatValueIcon status="missing" className="mx-auto" />
                 <span className="sr-only">—</span>
             </>
         );
     }
 
     const [first, ...rest] = lines;
-    const missing = /^\s*(not included|none)\s*$/i.test(first);
-    const included = /^\s*(✓|included\s*($|[:(]))/i.test(first);
+    const status = valueStatus(lines);
     const headline = first.replace(/^\s*✓\s*/, '');
 
     return (
         <>
-            {(included || missing) && (
-                <span aria-hidden="true" className={`mx-auto mb-1.5 flex h-6 w-6 items-center justify-center rounded-full ${included ? 'bg-accent/10 text-accent' : 'bg-gray-200/60 text-gray-600'}`}>
-                    {included ? <Check className="h-4 w-4" strokeWidth={3} /> : <Minus className="h-4 w-4" strokeWidth={3} />}
-                </span>
-            )}
-            <span className={`block ${rest.length ? 'font-semibold text-gray-900' : ''} ${missing ? 'text-gray-600' : ''}`}>{headline}</span>
+            {status && <SatValueIcon status={status} className="mx-auto mb-1.5" />}
+            <span className={`block ${rest.length ? 'font-semibold text-gray-900' : ''} ${status === 'missing' ? 'text-gray-600' : ''}`}>{headline}</span>
             {rest.map((line, index) => <span key={index} className="mt-0.5 block text-xs text-gray-600">{line}</span>)}
         </>
     );
