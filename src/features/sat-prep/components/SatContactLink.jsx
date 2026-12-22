@@ -5,7 +5,7 @@ import { trackPlanContactClick } from '@/features/analytics/metrics';
 
 // The button that takes a visitor to the contact form with a plan preselected.
 const SatContactLink = ({ plan, option, preview, className }) => {
-    const label = satPlanLabel(plan.name, option.name);
+    const label = satPlanLabel(plan.name, option);
     const subject = `${plan.name} (${option.name})`;
 
     return (

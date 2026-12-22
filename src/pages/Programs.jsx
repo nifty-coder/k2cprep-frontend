@@ -7,6 +7,7 @@ import { usePrograms } from '@/features/programs/state/ProgramsContext';
 import { hasSatContent } from '@/features/sat-prep/lib/satSanitize';
 import Seo from '@/features/seo/Seo';
 import { courseListLd } from '@/features/seo/structuredData';
+import { SAT_UNSURE_LABEL } from '@/features/sat-prep/lib/satLabels';
 
 const PROGRAM_TABS = [
     { key: 'sat', hash: 'sat-prep', label: 'SAT Prep: K2C Flagship', dataTab: null },
@@ -132,6 +133,10 @@ const Programs = () => {
     // An unrecognized hash might be a program id still loading: show no tab yet instead of flashing SAT Prep.
     const tabPending = Boolean(hash) && !tabByHash && !program && !legacy && status === 'loading';
     const activeKey = tabPending ? null : activeTab.key;
+    // From the SAT tab the consultation button opens the form with SAT Prep already picked.
+    const consultationLink = activeKey === 'sat'
+        ? { to: '/contact#contact-form', state: { program: 'SAT Prep', subcategory: SAT_UNSURE_LABEL } }
+        : { to: '/contact' };
 
     // Deep links and footer links scroll to their card (or the tab bar); tab clicks never scroll.
     useEffect(() => {
@@ -244,7 +249,7 @@ const Programs = () => {
                         We offer a free consultation to assess your student's current level and recommend the best roadmap.
                     </p>
                     <Link
-                        to="/contact"
+                        {...consultationLink}
                         className="inline-block bg-white text-primary hover:bg-gray-100 px-6 sm:px-10 py-4 rounded-lg font-bold text-lg transition-colors shadow-lg"
                     >
                         Schedule Free Consultation

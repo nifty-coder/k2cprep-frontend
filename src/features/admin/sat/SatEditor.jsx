@@ -101,7 +101,7 @@ const SatEditor = ({ values, errors, isNew, saving, dirty, onEdit, onSave, onBac
                         onAdd={() => onList('highlights', (list) => [...list, newHighlight()], 'highlights')} />
                 </Section>
 
-                <Section id="sec-sat-options" title="Price options" intro="The toggle beside the heading. It is hidden when there is only one option.">
+                <Section id="sec-sat-options" title="Price options" intro="The toggle above the plan table. It is hidden when there is only one option.">
                     {values.options.map((option, index) => {
                         const path = `options.${option._key}`;
                         const id = `sat-o-${option._key}`;

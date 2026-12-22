@@ -1,12 +1,22 @@
 import { programItems } from '@/features/programs/lib/derive';
-import { satSubcategories } from '@/features/sat-prep/lib/satLabels';
+import { satContactEntries } from '@/features/sat-prep/lib/satLabels';
 
 export const DEFAULT_PROGRAM = 'SAT Prep';
 export const OTHER_PROGRAM = 'Other / Unsure';
 
+const satProgram = (sat) => {
+    const entries = satContactEntries(sat);
+    return {
+        label: DEFAULT_PROGRAM,
+        id: 'sat',
+        subcategories: entries.map((entry) => entry.label),
+        subjects: Object.fromEntries(entries.filter((entry) => entry.subjects).map((entry) => [entry.label, entry.subjects])),
+    };
+};
+
 // Ordered options for the contact form: SAT Prep, then each visible program, then Other / Unsure.
 export const buildContactPrograms = (programs, sat) => [
-    { label: DEFAULT_PROGRAM, id: 'sat', subcategories: satSubcategories(sat) },
+    satProgram(sat),
     ...(programs || [])
         .filter((program) => program.isVisible !== false)
         .map((program) => ({
@@ -18,8 +28,10 @@ export const buildContactPrograms = (programs, sat) => [
     { label: OTHER_PROGRAM, id: '__other', subcategories: [] },
 ];
 
-export const getSubcategories = (contactPrograms, program) =>
-    contactPrograms.find((p) => p.label === program)?.subcategories || [];
+export const getSubcategories = (contactPrograms, program) => contactPrograms.find((p) => p.label === program)?.subcategories || [];
+
+// The second choice an option asks for, as {value, label} pairs; empty when it asks for none.
+export const getSubjects = (contactPrograms, program, subcategory) => contactPrograms.find((p) => p.label === program)?.subjects?.[subcategory] || [];
 
 // Maps router state to a selection. Accepts {program, subcategory} labels (SAT buttons) or
 // {programId, itemId} (Enquire buttons). `resolved` is false when a request names a program or

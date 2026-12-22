@@ -13,7 +13,7 @@ const HIGHLIGHT_GRIDS = {
     6: 'lg:grid-cols-3',
 };
 
-// The whole SAT Prep card: heading with the price toggle, highlight tiles and plan comparison.
+// The whole SAT Prep card: heading, highlight tiles, the price toggle and plan comparison.
 const SatPrepCard = ({ record, preview = false }) => {
     const [pickedId, setPickedId] = useState(null);
     // Falls back to the first option when the picked one no longer exists.
@@ -22,43 +22,14 @@ const SatPrepCard = ({ record, preview = false }) => {
 
     return (
         <div className="bg-white rounded-2xl shadow-xl p-4 sm:p-8 lg:p-10 xl:p-12 border-t-4 border-accent">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8 sm:mb-10">
-                <div className="flex min-w-0 flex-col sm:flex-row items-start sm:items-center gap-4">
-                    <div className="bg-accent/10 p-3 sm:p-4 rounded-full">
-                        <GraduationCap className="h-8 w-8 sm:h-10 sm:w-10 text-accent" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0 break-words">
-                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary">{record.title}</h2>
-                        {record.subtitle && <p className="text-sm sm:text-base text-gray-600 mt-1">{record.subtitle}</p>}
-                    </div>
+            <div className="flex min-w-0 flex-col sm:flex-row items-start sm:items-center gap-4 mb-8 sm:mb-10">
+                <div className="bg-accent/10 p-3 sm:p-4 rounded-full">
+                    <GraduationCap className="h-8 w-8 sm:h-10 sm:w-10 text-accent" aria-hidden="true" />
                 </div>
-
-                {record.options.length > 1 && (
-                    <>
-                        <div
-                            role="group"
-                            aria-label="SAT pricing option"
-                            className="flex w-full sm:max-w-md lg:w-auto lg:max-w-none lg:shrink-0 gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-sm"
-                        >
-                            {record.options.map((entry) => {
-                                const selected = entry.id === option.id;
-                                return (
-                                    <button
-                                        key={entry.id}
-                                        type="button"
-                                        aria-pressed={selected}
-                                        onClick={() => setPickedId(entry.id)}
-                                        className={`flex-1 min-w-0 min-h-11 rounded-full px-2 sm:px-4 py-2 text-center text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40 ${selected ? 'bg-accent text-white shadow' : 'text-gray-600 hover:text-primary'}`}
-                                    >
-                                        <span className="block sm:whitespace-nowrap">{entry.name}</span>{' '}
-                                        <span className="block sm:whitespace-nowrap font-medium">{entry.detail}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                        <p role="status" className="sr-only">{`Showing ${option.name} prices`}</p>
-                    </>
-                )}
+                <div className="min-w-0 break-words">
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary">{record.title}</h2>
+                    {record.subtitle && <p className="text-sm sm:text-base text-gray-600 mt-1">{record.subtitle}</p>}
+                </div>
             </div>
 
             {highlights.length > 0 && (
@@ -73,6 +44,33 @@ const SatPrepCard = ({ record, preview = false }) => {
                             </div>
                         );
                     })}
+                </div>
+            )}
+
+            {record.options.length > 1 && (
+                <div className="mb-6">
+                    <div
+                        role="group"
+                        aria-label="SAT pricing option"
+                        className="mx-auto flex w-full sm:max-w-md lg:w-fit lg:max-w-full gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-sm"
+                    >
+                        {record.options.map((entry) => {
+                            const selected = entry.id === option.id;
+                            return (
+                                <button
+                                    key={entry.id}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    onClick={() => setPickedId(entry.id)}
+                                    className={`flex-1 min-w-0 min-h-11 rounded-full px-2 sm:px-4 py-2 text-center text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40 ${selected ? 'bg-accent text-white shadow' : 'text-gray-600 hover:text-primary'}`}
+                                >
+                                    <span className="block sm:whitespace-nowrap">{entry.name}</span>{' '}
+                                    <span className="block sm:whitespace-nowrap font-medium">{entry.detail}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <p role="status" className="sr-only">{`Showing ${option.name} prices`}</p>
                 </div>
             )}
 

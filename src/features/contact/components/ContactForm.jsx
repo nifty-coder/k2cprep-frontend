@@ -5,7 +5,8 @@ import Mailcheck from 'mailcheck';
 import { apiUrl } from '@/config/apiUrl';
 import { usePrograms } from '@/features/programs/state/ProgramsContext';
 import { sendContactMessage, validateEmail } from '../api/contactApi';
-import { DEFAULT_PROGRAM, buildContactPrograms, getSubcategories, resolveContactSelection } from '../lib/contactPrograms';
+import { DEFAULT_PROGRAM, buildContactPrograms, getSubcategories, getSubjects, resolveContactSelection } from '../lib/contactPrograms';
+import SelectField from './SelectField';
 
 // The enquiry form, including preselection from the link that brought the visitor here.
 const ContactForm = () => {
@@ -20,7 +21,8 @@ const ContactForm = () => {
         phone: '',
         message: '',
         program: initialSelection.program,
-        subcategory: initialSelection.subcategory
+        subcategory: initialSelection.subcategory,
+        subject: ''
     });
     const [status, setStatus] = useState('');
     const [statusType, setStatusType] = useState(''); // 'success', 'error', 'loading'
@@ -49,13 +51,15 @@ const ContactForm = () => {
         setSelectionPending(false);
         // Never overwrite a choice the visitor already made.
         if (touchedRef.current) return;
-        setFormData(prev => ({ ...prev, program: selection.program, subcategory: selection.subcategory }));
+        setFormData(prev => ({ ...prev, program: selection.program, subcategory: selection.subcategory, subject: '' }));
     }, [contactPrograms, programsStatus, satStatus, location.key, location.state, hasRequest]);
 
     // The saved selection may name a program that has since been removed or hidden.
     const selectedProgram = contactPrograms.some(p => p.label === formData.program) ? formData.program : DEFAULT_PROGRAM;
     const subcategoryOptions = getSubcategories(contactPrograms, selectedProgram);
     const selectedSubcategory = subcategoryOptions.includes(formData.subcategory) ? formData.subcategory : '';
+    const subjectOptions = getSubjects(contactPrograms, selectedProgram, selectedSubcategory);
+    const selectedSubject = subjectOptions.some(o => o.value === formData.subject) ? formData.subject : '';
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -65,16 +69,16 @@ const ContactForm = () => {
             const textValue = value.replace(/[^a-zA-Z\s]/g, '');
             setFormData(prev => ({ ...prev, [name]: textValue }));
         }
-        // Changing the program clears the dependent subcategory
+        // Changing the program or option clears the choices that depend on it
         else if (name === 'program') {
             touchedRef.current = true;
             setSelectionPending(false);
-            setFormData(prev => ({ ...prev, program: value, subcategory: '' }));
+            setFormData(prev => ({ ...prev, program: value, subcategory: '', subject: '' }));
         }
         else if (name === 'subcategory') {
             touchedRef.current = true;
             setSelectionPending(false);
-            setFormData(prev => ({ ...prev, subcategory: value }));
+            setFormData(prev => ({ ...prev, subcategory: value, subject: '' }));
         }
         // Phone number restriction: allow only numbers and limit to 10 digits
         else if (name === 'phone') {
@@ -158,6 +162,11 @@ const ContactForm = () => {
             setStatusType('error');
             return;
         }
+        if (subjectOptions.length > 0 && !selectedSubject) {
+            setStatus('Please select a subject.');
+            setStatusType('error');
+            return;
+        }
 
         // Validate Email
         setStatus('Validating email...');
@@ -194,11 +203,20 @@ const ContactForm = () => {
         }
 
         try {
-            await sendContactMessage({ ...formData, program: selectedProgram, subcategory: selectedSubcategory });
+            const { name, email, phone, message } = formData;
+            await sendContactMessage({
+                name,
+                email,
+                phone,
+                message,
+                program: selectedProgram,
+                // The server only quotes this as text, so the subject travels inside it.
+                subcategory: selectedSubject ? `${selectedSubcategory} (${selectedSubject})` : selectedSubcategory,
+            });
 
             setStatus('Thank you! We will reach out to you shortly.');
             setStatusType('success');
-            setFormData({ name: '', email: '', phone: '', message: '', program: DEFAULT_PROGRAM, subcategory: '' });
+            setFormData({ name: '', email: '', phone: '', message: '', program: DEFAULT_PROGRAM, subcategory: '', subject: '' });
 
         } catch (error) {
             console.error('Error submitting form:', error);
@@ -298,27 +316,25 @@ const ContactForm = () => {
                 </div>
 
                 {subcategoryOptions.length > 0 && (
-                    <div className="space-y-2">
-                        <label htmlFor="subcategory" className="text-sm font-black text-primary uppercase tracking-wider ml-1">Subject or Option</label>
-                        <div className="relative">
-                            <select
-                                id="subcategory"
-                                name="subcategory"
-                                required
-                                value={selectedSubcategory}
-                                onChange={handleChange}
-                                className="w-full px-4 sm:px-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all text-gray-900 font-bold appearance-none cursor-pointer pr-12"
-                            >
-                                <option value="" disabled>Select an option</option>
-                                {subcategoryOptions.map((label) => (
-                                    <option key={label} value={label}>{label}</option>
-                                ))}
-                            </select>
-                            <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                                <ChevronDown className="h-5 w-5" />
-                            </div>
-                        </div>
-                    </div>
+                    <SelectField
+                        id="subcategory"
+                        label="Subject or Option"
+                        placeholder="Select an option"
+                        options={subcategoryOptions.map((label) => ({ value: label, label }))}
+                        value={selectedSubcategory}
+                        onChange={handleChange}
+                    />
+                )}
+
+                {subjectOptions.length > 0 && (
+                    <SelectField
+                        id="subject"
+                        label="Subject"
+                        placeholder="Select a subject"
+                        options={subjectOptions}
+                        value={selectedSubject}
+                        onChange={handleChange}
+                    />
                 )}
 
                 <div className="space-y-2">

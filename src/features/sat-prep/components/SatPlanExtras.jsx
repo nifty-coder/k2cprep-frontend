@@ -19,8 +19,9 @@ const SatPlanExtras = ({ record, preview = false }) => {
                     onClick={() => trackPlanContactClick(satPremiumLabel(premium))}
                     className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl border border-gray-200 border-l-8 border-l-accent bg-white p-5 sm:p-6 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40"
                 >
-                    <span className="min-w-0 break-words text-base sm:text-lg font-bold text-primary">
+                    <span className="min-w-0 break-words text-xl sm:text-2xl font-bold text-primary">
                         {premium.detail ? `${premium.title} — ${premium.detail}` : premium.title}
+                        <span aria-hidden="true" className="mt-2 block h-1 w-12 rounded-full bg-accent" />
                     </span>
                     <span className="text-base sm:text-lg font-bold text-accent sm:whitespace-nowrap">{premium.priceText}</span>
                 </ActionLink>
@@ -29,7 +30,10 @@ const SatPlanExtras = ({ record, preview = false }) => {
             {addOns.length > 0 && (
                 <>
                     {addOnsHeading ? (
-                        <h3 className="mt-12 mb-6 text-center text-sm font-bold uppercase tracking-widest text-gray-500">{addOnsHeading}</h3>
+                        <div className="mt-12 mb-6 text-center">
+                            <h3 className="break-words text-xl sm:text-2xl font-bold text-primary">{addOnsHeading}</h3>
+                            <div aria-hidden="true" className="mx-auto mt-3 h-1.5 w-20 rounded-full bg-accent" />
+                        </div>
                     ) : <div className="mt-12" />}
                     <div className={`grid grid-cols-1 gap-4 ${ADDON_GRIDS[addOns.length] || 'md:grid-cols-3'}`}>
                         {addOns.map((addOn, index) => (
