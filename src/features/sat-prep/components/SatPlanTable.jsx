@@ -89,7 +89,6 @@ const SatPlanTable = ({ record, option, preview = false }) => {
                                     </span>
                                     <span className="block text-xs font-semibold uppercase tracking-widest text-gray-600">{plan.name}</span>
                                     <span className="mt-2 block text-3xl font-black tracking-tight text-primary xl:text-4xl">{planPrice(plan, option.id)}</span>
-                                    <span className="mt-1 block text-xs font-normal text-gray-600">{option.detail}</span>
                                 </th>
                             ))}
                         </tr>
