@@ -209,7 +209,7 @@ const Programs = () => {
                                     tabIndex={selected || (activeKey === null && index === 0) ? 0 : -1}
                                     onClick={() => selectTab(index)}
                                     onKeyDown={(event) => handleTabKeyDown(event, index)}
-                                    className={`md:flex-1 px-4 py-3 rounded-lg text-center text-sm lg:text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40 ${selected ? 'bg-primary text-white shadow' : 'text-gray-600 hover:bg-gray-100 hover:text-primary'}`}
+                                    className={`md:flex-1 px-4 py-3 rounded-lg text-center text-sm lg:text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40 ${selected ? 'bg-accent text-white shadow-md' : 'bg-transparent text-gray-600 hover:text-primary hover:bg-gray-100'}`}
                                 >
                                     {tab.label}
                                 </button>
