@@ -37,7 +37,7 @@ const SatPlanExtras = ({ record, preview = false }) => {
                     ) : <div className="mt-12" />}
                     <div className={`grid grid-cols-1 gap-4 ${ADDON_GRIDS[addOns.length] || 'md:grid-cols-3'}`}>
                         {addOns.map((addOn, index) => (
-                            <div key={index} className="min-w-0 break-words rounded-xl border border-gray-200 border-l-4 border-l-accent bg-white p-5 shadow-sm">
+                            <div key={index} className="min-w-0 break-words rounded-xl border border-red-200 border-l-8 border-l-red-700 bg-white p-5 shadow-sm">
                                 <h4 className="font-bold text-primary mb-2">{addOn.price ? `${addOn.title} — ${addOn.price}` : addOn.title}</h4>
                                 <p className="text-sm text-gray-600">{addOn.description}</p>
                             </div>
