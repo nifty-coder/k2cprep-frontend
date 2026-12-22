@@ -8,13 +8,11 @@ import {
     replaceTestimonial,
 } from '../api/adminApi';
 import { useAdminShell } from '../components/AdminShellContext';
-import { noticeStyle, primaryBtn, secondaryBtn } from '../components/adminStyles';
+import { noticeStyle, primaryBtn } from '../components/adminStyles';
 import TestimonialCard from '@/features/testimonials/components/TestimonialCard';
-import GradeFilter from '@/features/testimonials/components/GradeFilter';
 import TestimonialForm from './TestimonialForm';
 import { emptyValues, toFormValues, toPayload } from './formValues';
 import TestimonialTable from './TestimonialTable';
-import { buildGradeOptions, filterTestimonials, resolveGradeFilter } from '@/features/testimonials/lib/filters';
 import { buildCategories, buildLabelMap } from '@/features/programs/lib/derive';
 
 const TestimonialsManager = () => {
@@ -25,7 +23,6 @@ const TestimonialsManager = () => {
     const [listError, setListError] = useState('');
     const [adminPrograms, setAdminPrograms] = useState([]);
     const [programsState, setProgramsState] = useState('loading'); // loading | error | ready
-    const [gradeFilter, setGradeFilter] = useState('');
 
     const [editingId, setEditingId] = useState(null);
     const [values, setValues] = useState(emptyValues);
@@ -45,12 +42,10 @@ const TestimonialsManager = () => {
             setItems(list);
             setListStatus('ready');
             setListError('');
-            return list;
         } catch (err) {
             setListError(err.message || 'Could not load testimonials.');
             setListStatus('error');
         }
-        return null;
     }, []);
 
     const loadPrograms = useCallback(async () => {
@@ -131,15 +126,14 @@ const TestimonialsManager = () => {
         setErrors({});
         const isEdit = editingId !== null;
         try {
-            const saved = isEdit
-                ? await replaceTestimonial(editingId, toPayload(values))
-                : await createTestimonial(toPayload(values));
+            if (isEdit) await replaceTestimonial(editingId, toPayload(values));
+            else await createTestimonial(toPayload(values));
             const reviewer = values.reviewerName.trim();
             resetForm();
-            const list = await loadList();
+            await loadList();
             setNotice({
                 type: 'success',
-                text: `${isEdit ? `Saved changes to ${reviewer}'s testimonial.` : `Added ${reviewer}'s testimonial.`}${filterNote(saved, list)}`,
+                text: isEdit ? `Saved changes to ${reviewer}'s testimonial.` : `Added ${reviewer}'s testimonial.`,
             });
         } catch (err) {
             if (err.status === 400 && err.errors) {
@@ -221,16 +215,6 @@ const TestimonialsManager = () => {
     // Admin sees every tag; ones no program names are shown as their raw slug.
     const labelFor = useCallback((slug) => labelMap.get(slug) ?? slug, [labelMap]);
 
-    const gradeOptions = useMemo(() => buildGradeOptions(items), [items]);
-    const activeGrade = resolveGradeFilter(gradeFilter, gradeOptions, listStatus === 'ready');
-    const shownItems = useMemo(() => filterTestimonials(items, { grade: activeGrade }), [items, activeGrade]);
-    const hiddenByFilter = (record) => Boolean(activeGrade) && record.gradeLevel !== activeGrade;
-    // After a save the filter may no longer be offered (its last record moved), so check the fresh list.
-    const filterNote = (record, freshList) =>
-        hiddenByFilter(record) && (!freshList || buildGradeOptions(freshList).includes(activeGrade))
-            ? ` It is not shown in the list because the grade filter is set to ${activeGrade}.`
-            : '';
-
     return (
         <div className="space-y-8 sm:space-y-10">
             {notice && (
@@ -278,23 +262,8 @@ const TestimonialsManager = () => {
                     <p className="bg-white rounded-xl border border-gray-100 shadow-md p-8 text-center text-gray-600">No testimonials yet. Add the first one above.</p>
                 )}
                 {listStatus === 'ready' && items.length > 0 && (
-                    <div className="space-y-4">
-                        <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-                            <GradeFilter id="admin-grade-filter" value={activeGrade} options={gradeOptions} onChange={setGradeFilter} />
-                            <p role="status" className="text-sm font-semibold text-gray-600 pb-2.5">
-                                {`Showing ${shownItems.length} of ${items.length}`}
-                            </p>
-                        </div>
-                        {shownItems.length === 0 ? (
-                            <div className="bg-white rounded-xl border border-gray-100 shadow-md p-8 text-center space-y-4">
-                                <p className="text-gray-700 font-semibold">{`No testimonials match ${activeGrade}.`}</p>
-                                <button type="button" onClick={() => setGradeFilter('')} className={secondaryBtn}>Clear filter</button>
-                            </div>
-                        ) : (
-                            <TestimonialTable items={shownItems} labelFor={labelFor} busy={busyId} editingId={editingId}
-                                onEdit={handleEdit} onDelete={confirmDelete} onToggleVerified={handleToggleVerified} />
-                        )}
-                    </div>
+                    <TestimonialTable items={items} labelFor={labelFor} busy={busyId} editingId={editingId}
+                        onEdit={handleEdit} onDelete={confirmDelete} onToggleVerified={handleToggleVerified} />
                 )}
             </section>
         </div>

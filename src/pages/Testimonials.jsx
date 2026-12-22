@@ -4,7 +4,7 @@ import TestimonialFilters from '@/features/testimonials/components/TestimonialFi
 import TestimonialResults from '@/features/testimonials/components/TestimonialResults';
 import useTestimonials from '@/features/testimonials/hooks/useTestimonials';
 import { isValidRole } from '@/features/testimonials/constants/testimonialCategories';
-import { buildGradeOptions, filterTestimonials, resolveGradeFilter } from '@/features/testimonials/lib/filters';
+import { filterTestimonials } from '@/features/testimonials/lib/filters';
 import { usePrograms } from '@/features/programs/state/ProgramsContext';
 import { buildCategories, buildLabelMap } from '@/features/programs/lib/derive';
 import Seo from '@/features/seo/Seo';
@@ -21,12 +21,9 @@ const Testimonials = () => {
 
     const rawCategory = searchParams.get('category') || '';
     const rawRole = searchParams.get('role') || '';
-    const rawGrade = searchParams.get('grade') || '';
     // A ?category= link is kept while programs load, then dropped if it names nothing we know.
     const category = !rawCategory ? '' : categoriesLoading || labelMap.has(rawCategory) ? rawCategory : '';
     const role = isValidRole(rawRole) ? rawRole : '';
-    const gradeOptions = useMemo(() => buildGradeOptions(testimonials), [testimonials]);
-    const grade = resolveGradeFilter(rawGrade, gradeOptions, status === 'ready');
 
     const updateParam = useCallback((key, value) => {
         setSearchParams((prev) => {
@@ -42,14 +39,13 @@ const Testimonials = () => {
             const next = new URLSearchParams(prev);
             next.delete('category');
             next.delete('role');
-            next.delete('grade');
             return next;
         });
     };
 
     const visible = useMemo(
-        () => filterTestimonials(testimonials, { role, category, grade }),
-        [testimonials, role, category, grade]
+        () => filterTestimonials(testimonials, { role, category }),
+        [testimonials, role, category]
     );
 
     return (
@@ -70,13 +66,10 @@ const Testimonials = () => {
                     <TestimonialFilters
                         role={role}
                         category={category}
-                        grade={grade}
                         categories={categories}
                         categoriesLoading={categoriesLoading}
-                        gradeOptions={gradeOptions}
                         onRoleChange={(v) => updateParam('role', v)}
                         onCategoryChange={(v) => updateParam('category', v)}
-                        onGradeChange={(v) => updateParam('grade', v)}
                     />
 
                     <TestimonialResults

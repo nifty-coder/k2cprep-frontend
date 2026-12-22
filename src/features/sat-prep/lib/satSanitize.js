@@ -39,6 +39,19 @@ const sanitizePlan = (plan, options, rows) => ({
     })),
 });
 
+const nonEmpty = (value) => typeof value === 'string' && Boolean(value);
+
+// Older records and cached copies carry a single `price` string instead of `prices`.
+const sanitizeAddOn = (addOn) => ({
+    title: str(addOn.title),
+    prices: (Array.isArray(addOn.prices) ? addOn.prices : [addOn.price]).filter(nonEmpty).slice(0, 4),
+    description: str(addOn.description),
+    points: list(addOn.points)
+        .map((p) => ({ label: str(p.label), text: str(p.text) }))
+        .filter((p) => p.text)
+        .slice(0, 8),
+});
+
 // Returns the record, null when SAT Prep is not set up, or undefined when the payload is unusable.
 export const sanitizeSat = (data) => {
     if (data === null) return null;
@@ -69,9 +82,7 @@ export const sanitizeSat = (data) => {
             priceText: str(premium.priceText),
         },
         addOnsHeading: str(data.addOnsHeading),
-        addOns: list(data.addOns).slice(0, 6)
-            .map((a) => ({ title: str(a.title), price: str(a.price), description: str(a.description) }))
-            .filter((a) => a.title),
+        addOns: list(data.addOns).slice(0, 6).map(sanitizeAddOn).filter((a) => a.title),
         createdAt: str(data.createdAt),
         updatedAt: str(data.updatedAt),
     };

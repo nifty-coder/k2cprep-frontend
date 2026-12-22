@@ -1,7 +1,6 @@
 import React from 'react';
 import { REVIEWER_ROLES } from '../constants/testimonialCategories';
 import { findCategoryGroup } from '@/features/programs/lib/derive';
-import GradeFilter from './GradeFilter';
 
 const pillBase = 'min-h-11 lg:min-h-0 px-4 py-2 rounded-full text-sm font-bold border-2 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40';
 const pillOn = 'bg-primary text-white border-primary';
@@ -15,8 +14,7 @@ const Pill = ({ active, onClick, children }) => (
 );
 
 const TestimonialFilters = ({
-    role, category, grade, categories, categoriesLoading, gradeOptions,
-    onRoleChange, onCategoryChange, onGradeChange,
+    role, category, categories, categoriesLoading, onRoleChange, onCategoryChange,
 }) => {
     const group = findCategoryGroup(categories, category);
     const isGroupSelected = group && group.slug === category;
@@ -57,8 +55,6 @@ const TestimonialFilters = ({
                     </div>
                 </div>
             )}
-
-            <GradeFilter id="filter-grade" value={grade} options={gradeOptions} onChange={onGradeChange} />
         </div>
     );
 };

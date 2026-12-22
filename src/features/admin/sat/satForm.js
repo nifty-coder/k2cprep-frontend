@@ -2,7 +2,7 @@
 // keyed by the option and row `_key`, so renaming and reordering never moves them. `id` stays empty
 // for new entries until a save generates it from the name.
 
-export const LIMITS = { highlights: 6, options: 3, rows: 20, plans: 6, addOns: 6 };
+export const LIMITS = { highlights: 6, options: 3, rows: 20, plans: 6, addOns: 6, prices: 4, points: 8 };
 export const BADGE_COLORS = { red: 'Red', amber: 'Amber', green: 'Green', blue: 'Blue', black: 'Black' };
 
 let counter = 0;
@@ -14,7 +14,9 @@ export const newRow = () => ({ _key: newKey(), id: '', label: '' });
 export const newPlan = () => ({
     _key: newKey(), id: '', name: '', badgeText: '', badgeColor: '', highlighted: false, ctaLabel: 'Contact', values: {},
 });
-export const newAddOn = () => ({ _key: newKey(), title: '', price: '', description: '' });
+export const newPrice = (value = '') => ({ _key: newKey(), value });
+export const newPoint = () => ({ _key: newKey(), label: '', text: '' });
+export const newAddOn = () => ({ _key: newKey(), title: '', prices: [newPrice()], description: '', points: [] });
 
 export const emptySatValues = () => ({
     title: '',
@@ -56,7 +58,13 @@ export const toFormValues = (record) => {
         })),
         premium: { ...record.premium },
         addOnsHeading: record.addOnsHeading,
-        addOns: record.addOns.map((a) => ({ ...a, _key: newKey() })),
+        addOns: record.addOns.map((a) => ({
+            ...a,
+            _key: newKey(),
+            // There is always at least one price input to fill in.
+            prices: (a.prices.length ? a.prices : ['']).map(newPrice),
+            points: a.points.map((p) => ({ ...p, _key: newKey() })),
+        })),
     };
 };
 
@@ -111,7 +119,12 @@ const toRecord = (v, optionIds, rowIds, planIds) => ({
         priceText: v.premium.priceText.trim(),
     },
     addOnsHeading: v.addOnsHeading.trim(),
-    addOns: v.addOns.map((a) => ({ title: a.title.trim(), price: a.price.trim(), description: a.description.trim() })),
+    addOns: v.addOns.map((a) => ({
+        title: a.title.trim(),
+        prices: a.prices.map((p) => p.value.trim()),
+        description: a.description.trim(),
+        points: a.points.map((p) => ({ label: p.label.trim(), text: p.text.trim() })),
+    })),
 });
 
 // Request body for PUT, plus what is needed to map the server's error paths back to the form.
@@ -131,6 +144,10 @@ export const toFieldErrors = (errors, values, ids) => {
     const keyForId = (map, id) => [...map].find((pair) => pair[1] === id)?.[0] ?? id;
     return Object.fromEntries(Object.entries(errors).map(([path, message]) => {
         const parts = path.split('.');
+        if (parts[0] === 'addOns' && (parts[2] === 'prices' || parts[2] === 'points') && parts[3]) {
+            const entry = values.addOns[Number(parts[1])]?.[parts[2]][Number(parts[3])];
+            parts[3] = entry?._key ?? parts[3];
+        }
         if (Array.isArray(values[parts[0]]) && parts.length > 1) {
             parts[1] = values[parts[0]][Number(parts[1])]?._key ?? parts[1];
         }
@@ -155,7 +172,11 @@ export const fieldPaths = (v) => new Set([
             ...v.rows.map((r) => `plans.${p._key}.values.${o._key}.cells.${r._key}`),
         ]),
     ]),
-    ...v.addOns.flatMap((a) => ['title', 'price', 'description'].map((f) => `addOns.${a._key}.${f}`)),
+    ...v.addOns.flatMap((a) => [
+        ...['title', 'description', 'prices', 'points'].map((f) => `addOns.${a._key}.${f}`),
+        ...a.prices.map((p) => `addOns.${a._key}.prices.${p._key}`),
+        ...a.points.flatMap((p) => ['label', 'text'].map((f) => `addOns.${a._key}.points.${p._key}.${f}`)),
+    ]),
 ]);
 
 // Record for the live preview: `_key`s stand in for ids and blanks become readable placeholders.
@@ -175,6 +196,11 @@ export const toPreviewRecord = (v) => {
             ctaLabel: p.ctaLabel || 'Contact',
         })),
         premium: { ...record.premium, title: record.premium.title || 'Premium package' },
-        addOns: record.addOns.map((a, i) => ({ ...a, title: a.title || `Add-on ${i + 1}` })),
+        addOns: record.addOns.map((a, i) => ({
+            ...a,
+            title: a.title || `Add-on ${i + 1}`,
+            prices: a.prices.filter(Boolean),
+            points: a.points.filter((p) => p.text),
+        })),
     };
 };

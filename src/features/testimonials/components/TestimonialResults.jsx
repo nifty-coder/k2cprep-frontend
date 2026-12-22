@@ -60,7 +60,7 @@ const TestimonialResults = ({ status, errorMessage, testimonials, visible, label
             <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 sm:p-10 text-center">
                 <MessageSquareQuote className="h-10 w-10 text-gray-400 mx-auto mb-4" aria-hidden="true" />
                 <h2 className="text-xl font-black text-primary mb-2">No testimonials match these filters yet</h2>
-                <p className="text-gray-600 mb-6">Try a different program, grade or reviewer type.</p>
+                <p className="text-gray-600 mb-6">Try a different program or reviewer type.</p>
                 <button
                     type="button"
                     onClick={onReset}

@@ -10,7 +10,9 @@ export const satPlanLabel = (planName, option) => (option.id === 'full' ? planNa
 
 export const satPremiumLabel = (premium) => (premium.detail ? `${premium.title} – ${premium.detail}` : premium.title);
 
-export const satAddOnLabel = (addOn) => (addOn.price ? `${addOn.title} – ${addOn.price}` : addOn.title);
+// One label per price; an add-on without a price is listed under its title.
+export const satAddOnLabels = (addOn) =>
+    (addOn.prices.length ? addOn.prices.map((price) => `${addOn.title} – ${price}`) : [addOn.title]);
 
 // Ordered contact form entries built from the SAT record (none while it is missing). An entry
 // with `subjects` needs a second choice from that list.
@@ -23,7 +25,7 @@ export const satContactEntries = (sat) => {
             subjects: option.id === 'single' ? SECTION_SUBJECTS : undefined,
         }))),
         ...(sat.premium.isVisible ? [{ label: satPremiumLabel(sat.premium), subjects: PREMIUM_SUBJECTS }] : []),
-        ...sat.addOns.map((addOn) => ({ label: satAddOnLabel(addOn) })),
+        ...sat.addOns.flatMap(satAddOnLabels).map((label) => ({ label })),
     ];
     // Two entries can read the same (add-ons may share a title); the form lists each label once.
     return [...new Map(entries.map((entry) => [entry.label, entry])).values()];

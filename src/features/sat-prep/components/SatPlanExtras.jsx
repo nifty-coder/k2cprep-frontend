@@ -3,7 +3,32 @@ import ActionLink from '@/components/ui/ActionLink';
 import { satPremiumLabel } from '../lib/satLabels';
 import { trackPlanContactClick } from '@/features/analytics/metrics';
 
-const ADDON_GRIDS = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 4: 'md:grid-cols-2' };
+const AddOnCard = ({ addOn }) => (
+    <div className="min-w-0 break-words rounded-2xl border border-gray-200 border-l-8 border-l-red-700 bg-white p-4 sm:p-6 shadow-sm">
+        <h4 className="text-xl sm:text-2xl font-bold text-gray-900">{addOn.title}</h4>
+        {addOn.prices.length > 0 && (
+            // The list is pulled left so the divider of whichever price starts a line is clipped.
+            <div className="mt-2 overflow-hidden">
+                <ul className="-ml-[13px] flex flex-wrap gap-y-1">
+                    {addOn.prices.map((price, index) => (
+                        <li key={index} className="min-w-0 border-l border-gray-300 px-3 text-lg sm:text-xl font-bold text-red-700">{price}</li>
+                    ))}
+                </ul>
+            </div>
+        )}
+        {addOn.description && <p className="mt-4 text-gray-700">{addOn.description}</p>}
+        {addOn.points.length > 0 && (
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-gray-700 marker:text-red-700">
+                {addOn.points.map((point, index) => (
+                    <li key={index}>
+                        {point.label && <strong className="font-bold text-gray-900">{point.label}: </strong>}
+                        {point.text}
+                    </li>
+                ))}
+            </ul>
+        )}
+    </div>
+);
 
 // The premium package bar and add-on cards that follow the plans at every screen size.
 const SatPlanExtras = ({ record, preview = false }) => {
@@ -35,13 +60,8 @@ const SatPlanExtras = ({ record, preview = false }) => {
                             <div aria-hidden="true" className="mx-auto mt-3 h-1.5 w-20 rounded-full bg-accent" />
                         </div>
                     ) : <div className="mt-12" />}
-                    <div className={`grid grid-cols-1 gap-4 ${ADDON_GRIDS[addOns.length] || 'md:grid-cols-3'}`}>
-                        {addOns.map((addOn, index) => (
-                            <div key={index} className="min-w-0 break-words rounded-xl border border-red-200 border-l-8 border-l-red-700 bg-white p-5 shadow-sm">
-                                <h4 className="font-bold text-primary mb-2">{addOn.price ? `${addOn.title} — ${addOn.price}` : addOn.title}</h4>
-                                <p className="text-sm text-gray-600">{addOn.description}</p>
-                            </div>
-                        ))}
+                    <div className={`grid grid-cols-1 gap-4 ${addOns.length > 1 ? 'md:grid-cols-2' : ''}`}>
+                        {addOns.map((addOn, index) => <AddOnCard key={index} addOn={addOn} />)}
                     </div>
                 </>
             )}

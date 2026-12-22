@@ -5,9 +5,10 @@ import { describedBy } from '../components/fieldHelpers';
 import { inputClass, primaryBtn, secondaryBtn } from '../components/adminStyles';
 import { ICONS } from '@/features/programs/lib/registry';
 import { moveEntry } from '../programs/programForm';
-import { LIMITS, fieldPaths, newAddOn, newHighlight, newOption, newRow } from './satForm';
+import { LIMITS, fieldPaths, newHighlight, newOption, newRow } from './satForm';
 import { AddButton, EntryControls, Section, TextField } from './SatFields';
 import SatPlanFields from './SatPlanFields';
+import SatAddOnFields from './SatAddOnFields';
 
 // `onEdit(patchFn, ...errorKeys)` changes the values and clears the errors of the edited fields.
 const SatEditor = ({ values, errors, isNew, saving, dirty, onEdit, onSave, onBack, openDialog }) => {
@@ -161,31 +162,7 @@ const SatEditor = ({ values, errors, isNew, saving, dirty, onEdit, onSave, onBac
                     </div>
                 </Section>
 
-                <Section id="sec-sat-addons" title="Add-ons" intro="Small cards at the bottom.">
-                    <TextField id="sat-addons-heading" label="Heading (optional)" value={values.addOnsHeading} maxLength={80} error={errors.addOnsHeading}
-                        onChange={(v) => onEdit(() => ({ addOnsHeading: v }), 'addOnsHeading')} />
-                    {values.addOns.map((addOn, index) => {
-                        const path = `addOns.${addOn._key}`;
-                        const id = `sat-a-${addOn._key}`;
-                        const label = addOn.title.trim() || `add-on ${index + 1}`;
-                        return (
-                            <div key={addOn._key} className="bg-gray-50 border border-gray-200 rounded-lg p-2 sm:p-3 space-y-3">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                    <TextField id={`${id}-title`} label="Title" value={addOn.title} maxLength={80} error={errors[`${path}.title`]}
-                                        onChange={(v) => update('addOns', addOn._key, { title: v }, `${path}.title`)} />
-                                    <TextField id={`${id}-price`} label="Price (optional)" value={addOn.price} maxLength={40} error={errors[`${path}.price`]}
-                                        onChange={(v) => update('addOns', addOn._key, { price: v }, `${path}.price`)} />
-                                </div>
-                                <TextField id={`${id}-desc`} label="Description (optional)" rows={2} value={addOn.description} maxLength={300} error={errors[`${path}.description`]}
-                                    onChange={(v) => update('addOns', addOn._key, { description: v }, `${path}.description`)} />
-                                <EntryControls label={label} index={index} count={values.addOns.length}
-                                    onMove={(delta) => move('addOns', index, delta)} onRemove={() => remove('addOns', addOn._key)} />
-                            </div>
-                        );
-                    })}
-                    <AddButton label="Add an add-on" count={values.addOns.length} max={LIMITS.addOns}
-                        onAdd={() => onList('addOns', (list) => [...list, newAddOn()], 'addOns')} />
-                </Section>
+                <SatAddOnFields values={values} errors={errors} onEdit={onEdit} onList={onList} />
             </fieldset>
 
             <div className="flex flex-wrap gap-3">
