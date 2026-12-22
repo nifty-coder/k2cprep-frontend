@@ -1,16 +1,49 @@
-# React + Vite
+# K2C Prep client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19, Vite 7, Tailwind CSS 4 and React Router 7.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server. |
+| `npm run build` | `vite build`, then `scripts/build-seo.mjs` writes per-route HTML and `sitemap.xml`. |
+| `npm run lint` | Run ESLint. |
+| `npm run preview` | Serve the built `dist/` locally. |
 
-## React Compiler
+Environment variables (`VITE_API_URL`, `VITE_FIREBASE_*`, `VITE_GA_MEASUREMENT_ID`,
+`VITE_DISABLE_METRICS`) are read from the `.env*` files.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Project structure
 
-## Expanding the ESLint configuration
+```
+src/
+  main.jsx        Entry point
+  app/            App shell: providers, route table, scroll and analytics route effects
+  pages/          One thin component per route (admin pages in pages/admin/)
+  features/       Code grouped by what it does
+    admin/        Signed-in area: shell, API, auth, programs, SAT Prep, testimonials, monitoring
+    analytics/    Visit metrics, Google Analytics, consent banner
+    contact/      Contact form, channel cards, program options
+    programs/     Program data (API, context, cache) and program cards
+    sat-prep/     SAT Prep card and plan comparison
+    seo/          Head tags, route metadata, structured data
+    testimonials/ Testimonial cards, filters and loading
+  components/     Shared UI: layout/ (navbar, footer) and ui/ (generic pieces)
+  config/         Runtime configuration (apiUrl)
+  constants/      Data shared by several features
+  hooks/          Shared hooks
+  assets/         Images
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Conventions
+
+- Components are `PascalCase.jsx`, other modules `camelCase.js`, hooks `useX.js`.
+- Import across features (or from shared folders) with `@/...`, which maps to `src/`.
+  Use relative paths inside one feature.
+- `features/seo/routes.js`, `features/seo/structuredData.js` and `constants/contactData.js`
+  are also run by Node in the build, so they use relative imports with `.js` extensions.
+  Keep `routes.js` as plain data.
+- Admin code is lazy-loaded. Public code must not import from `features/admin/` or
+  `pages/admin/`, or Firebase ends up in the public bundle. There are no barrel files.
+- All API requests use `apiUrl` from `@/config/apiUrl`.

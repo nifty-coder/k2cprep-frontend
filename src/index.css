@@ -19,6 +19,13 @@
     scroll-behavior: smooth;
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
   body {
     /* Use the theme variables directly or utility classes if mapped */
     font-family: var(--font-sans);
