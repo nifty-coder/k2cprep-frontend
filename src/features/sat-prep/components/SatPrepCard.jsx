@@ -52,7 +52,7 @@ const SatPrepCard = ({ record, preview = false }) => {
                     <div
                         role="group"
                         aria-label="SAT pricing option"
-                        className="mx-auto flex w-full sm:max-w-md lg:w-fit lg:max-w-full gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-sm"
+                        className="mx-auto flex w-full sm:max-w-lg lg:max-w-2xl gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-sm"
                     >
                         {record.options.map((entry) => {
                             const selected = entry.id === option.id;
@@ -62,10 +62,10 @@ const SatPrepCard = ({ record, preview = false }) => {
                                     type="button"
                                     aria-pressed={selected}
                                     onClick={() => setPickedId(entry.id)}
-                                    className={`flex-1 min-w-0 min-h-11 rounded-full px-2 sm:px-4 py-2 text-center text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40 ${selected ? 'bg-accent text-white shadow' : 'text-gray-600 hover:text-primary'}`}
+                                    className={`flex-1 min-w-0 min-h-12 rounded-full px-2 sm:px-4 lg:px-6 py-2 lg:py-3 text-center text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40 ${selected ? 'bg-accent text-white shadow' : 'text-gray-600 hover:text-primary'}`}
                                 >
                                     <span className="block sm:whitespace-nowrap">{entry.name}</span>{' '}
-                                    <span className="block sm:whitespace-nowrap font-medium">{entry.detail}</span>
+                                    <span className="block sm:whitespace-nowrap text-sm font-medium">{entry.detail}</span>
                                 </button>
                             );
                         })}
