@@ -56,7 +56,7 @@ const TestimonialTable = ({ items, labelFor, busy, editingId, onEdit, onDelete, 
                             <ReviewerAvatar pictureUrl={t.pictureUrl} name={t.reviewerName} size="sm" />
                             <div className="min-w-0">
                                 <p className="font-black text-primary [overflow-wrap:anywhere]">{t.reviewerName}</p>
-                                <p className="text-sm text-gray-600 break-words">{t.reviewerRole} · {t.gradeLevel}</p>
+                                <p className="text-sm text-gray-600 break-words">{t.reviewerRole}</p>
                             </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -89,7 +89,7 @@ const TestimonialTable = ({ items, labelFor, busy, editingId, onEdit, onDelete, 
                                         <ReviewerAvatar pictureUrl={t.pictureUrl} name={t.reviewerName} size="sm" />
                                         <div className="min-w-0">
                                             <p className="font-black text-primary [overflow-wrap:anywhere]">{t.reviewerName}</p>
-                                            <p className="text-sm text-gray-600 break-words">{t.reviewerRole} · {t.gradeLevel}</p>
+                                            <p className="text-sm text-gray-600 break-words">{t.reviewerRole}</p>
                                         </div>
                                     </div>
                                 </td>

@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Loader2, Star, Upload, X } from 'lucide-react';
 import { REVIEWER_ROLES } from '@/features/testimonials/constants/testimonialCategories';
-import { GRADE_LEVELS } from '@/constants/gradeLevels';
 import { inputClass, labelClass } from '../components/adminStyles';
 import ReviewerAvatar from '@/features/testimonials/components/ReviewerAvatar';
 import { resizeImage } from './resizeImage';
@@ -71,18 +70,6 @@ const TestimonialForm = ({ values, errors, saving, isEditing, dirty, categories,
                         aria-invalid={Boolean(errors.reviewerRole)} aria-describedby={describedBy('t-role', errors.reviewerRole)}
                         onChange={(e) => onChange({ reviewerRole: e.target.value })} className={inputClass}>
                         {REVIEWER_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
-                    </select>
-                </Field>
-                <Field id="t-grade" label="Student's grade level" error={errors.gradeLevel}>
-                    <select id="t-grade" value={values.gradeLevel} disabled={disabled} required
-                        aria-invalid={Boolean(errors.gradeLevel)} aria-describedby={describedBy('t-grade', errors.gradeLevel)}
-                        onChange={(e) => onChange({ gradeLevel: e.target.value })} className={inputClass}>
-                        <option value="" disabled>Select a grade</option>
-                        {/* A stored value outside the list (for example "Class of 2026") stays selectable so it is never changed silently. */}
-                        {values.gradeLevel && !GRADE_LEVELS.includes(values.gradeLevel) && (
-                            <option value={values.gradeLevel}>{values.gradeLevel}</option>
-                        )}
-                        {GRADE_LEVELS.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
                     </select>
                 </Field>
                 <Field id="t-date" label="Review date" error={errors.reviewDate}>

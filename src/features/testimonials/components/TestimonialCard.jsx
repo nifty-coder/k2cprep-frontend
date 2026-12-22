@@ -47,9 +47,8 @@ const TestimonialCard = ({ testimonial, labelFor }) => {
                 <ReviewerAvatar pictureUrl={t.pictureUrl} name={t.reviewerName} />
                 <div className="min-w-0 flex-1">
                     <h3 className="text-lg font-black text-primary break-words">{t.reviewerName || 'Reviewer name'}</h3>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <div className="mt-1">
                         <RoleBadge role={t.reviewerRole} />
-                        {t.gradeLevel && <span className="text-sm text-gray-600 font-medium">{t.gradeLevel}</span>}
                     </div>
                 </div>
             </div>

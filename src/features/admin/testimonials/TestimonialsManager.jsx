@@ -160,7 +160,6 @@ const TestimonialsManager = () => {
                 pictureUrl: t.pictureUrl || null,
                 reviewerName: t.reviewerName,
                 reviewerRole: t.reviewerRole,
-                gradeLevel: t.gradeLevel,
                 isVerified: !t.isVerified,
                 reviewDate: t.reviewDate,
                 categories: t.categories,

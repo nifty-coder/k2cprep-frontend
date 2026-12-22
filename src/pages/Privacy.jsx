@@ -204,8 +204,8 @@ const SECTIONS = [
         title: 'Testimonials',
         body: (
             <p>
-                Our <Link to="/testimonials" className={linkClass}>testimonials page</Link> may show a student&rsquo;s name or initials,
-                grade and sometimes a photo, along with their feedback or a parent&rsquo;s. We publish these with the family&rsquo;s
+                Our <Link to="/testimonials" className={linkClass}>testimonials page</Link> may show a student&rsquo;s name or initials
+                and sometimes a photo, along with their feedback or a parent&rsquo;s. We publish these with the family&rsquo;s
                 permission, and we will remove one if you ask.
             </p>
         ),
